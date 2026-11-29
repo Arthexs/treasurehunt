@@ -1,8 +1,8 @@
 {
-  "name": "vacation-games",
+  "name": "treasurehunt",
   "version": "1.0.0",
   "private": true,
-  "description": "LAN party game host: admin picks a game, players join from their phones, a TV shows the live leaderboard.",
+  "description": "LAN treasure hunt / escape room: one player on a phone, a TV showing progress and clues for the room.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

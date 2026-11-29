@@ -1,5 +1,6 @@
-__pycache__
-*.mp4
 node_modules
+# Saved hunt progress (src/store.js) — local to this machine
+data/
+*.mp4
 static/mountain_images/*
 !static/mountain_images/README.md

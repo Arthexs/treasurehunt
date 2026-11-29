@@ -1,40 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-view="admin">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin — Vacation Games</title>
+<title>Treasure Hunt — Admin</title>
 <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-  <div class="card">
-    <h1>Admin</h1>
-    <p class="subtitle">Control room — pick a game, start it, end it.</p>
+  <div class="th-admin">
+    <section class="th-panel">
+      <h2>Control room</h2>
+      <p class="th-status" id="status"></p>
+      <p class="th-muted" id="links"></p>
+      <div class="th-btn-row" style="margin-top: 12px">
+        <button class="th-btn" id="startBtn" type="button">Start hunt (show intro)</button>
+        <button class="th-btn" id="continueBtn" type="button">Continue</button>
+        <button class="th-btn th-btn--ghost" id="skipBtn" type="button">Skip stage (mark solved)</button>
+        <button class="th-btn th-btn--ghost" id="restartBtn" type="button">Restart stage</button>
+        <button class="th-btn th-btn--ghost" id="introBtn" type="button">Show intro</button>
+        <button class="th-btn th-btn--ghost" id="giftBtn" type="button">Show gift</button>
+        <button class="th-btn th-btn--danger" id="resetBtn" type="button">Reset everything</button>
+      </div>
+    </section>
 
-    <div id="startPartySection">
-      <p class="subtitle">Waiting for everyone to join on /play...</p>
-      <button id="startPartyBtn">Start Party</button>
+    <div class="th-admin__grid">
+      <section class="th-panel">
+        <h2>Stages</h2>
+        <p class="th-muted" style="margin-bottom: 12px">"Play" jumps straight to a stage — handy for testing one room without replaying the others.</p>
+        <ol class="th-stage-list" id="stageList"></ol>
+      </section>
+
+      <section class="th-panel">
+        <h2>Gift</h2>
+        <div class="th-stack" id="giftInfo"></div>
+      </section>
     </div>
 
-    <div id="activeGameSection" hidden>
-      <p class="status-banner active" id="activeGameBanner"></p>
-      <!-- Filled by a game's own public/games/<id>/admin.js, if it has one —
-           e.g. role assignment, a "Start Timer" button. See src/timer.js and
-           adminSocket.js's admin:action handler. -->
-      <div id="gameControlSection" hidden></div>
-      <button id="endGameBtn">End Game</button>
-    </div>
-
-    <div id="gamePickerSection" hidden>
-      <h2>Choose a game</h2>
-      <ul class="game-list" id="gameList"></ul>
-    </div>
-
-    <h2>Leaderboard</h2>
-    <ul class="leaderboard-list" id="leaderboard"></ul>
+    <section class="th-panel">
+      <h2>Live preview</h2>
+      <div class="th-previews">
+        <iframe class="th-preview th-preview--tv" src="/tv" title="TV preview"></iframe>
+        <iframe class="th-preview th-preview--play" src="/play?preview" title="Phone preview (read-only)"></iframe>
+      </div>
+    </section>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/core.js"></script>
   <script src="/js/admin.js"></script>
 </body>
 </html>

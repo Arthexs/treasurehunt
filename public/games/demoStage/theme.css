@@ -1,0 +1,49 @@
+/* Optional: this game's own look. Loaded only while one of its stages runs.
+   1. Override any --th-* variable from public/css/styles.css.
+   2. Style this game's own classes (prefix them, e.g. ds- for demoStage, so
+      they can't clash with another game).
+   3. Use [data-step="..."] (set by ctx.setStep on the server) to change the
+      look per step, and [data-view="tv"] for TV-only tweaks.
+   A stage's `theme` in src/quest.js still wins over the variables here. */
+
+:root {
+  --th-bg: #0b0d14;
+  --th-bg-2: #3a2a14;
+  --th-surface: rgba(28, 22, 14, 0.72);
+  --th-surface-border: rgba(233, 185, 73, 0.28);
+  --th-radius: 6px;
+  --th-radius-sm: 4px;
+  --th-title-transform: uppercase;
+  --th-title-spacing: 0.08em;
+}
+
+/* Stone-door feel: inner bevel + faint engraved lines. */
+.ds-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.4),
+    var(--th-shadow);
+  background-image: repeating-linear-gradient(0deg, transparent 0 22px, rgba(255, 255, 255, 0.02) 22px 23px);
+}
+
+.ds-prompt { font-size: 1.2em; }
+
+/* The lock dials: one per layer. */
+.ds-dials { display: flex; gap: 10px; }
+.ds-dial {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--th-surface-border);
+  transition: all var(--th-transition);
+}
+.ds-dial.is-active { border-color: var(--th-accent); box-shadow: 0 0 12px var(--th-glow); }
+.ds-dial.is-open { background: var(--th-accent); border-color: var(--th-accent); }
+
+/* Example of a per-step tweak: the final lock glows a little more. */
+[data-step="layer-2"] .ds-panel { border-color: var(--th-accent); }
+
+/* TV: puzzle on the left, helper info on the right. */
+.ds-tv { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3vw; align-items: start; }
+.ds-tv .ds-prompt { font-size: 1.5em; }
+.ds-tv .th-clue { font-size: 1.4em; }

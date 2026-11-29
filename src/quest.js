@@ -75,6 +75,99 @@ module.exports = {
         ],
       },
     },
+    {
+      // The finale. See src/games/eternalReturn/server.js for how loops work.
+      id: 'eternal-return',
+      gameId: 'eternalReturn',
+      title: 'The Eternal Return',
+      adminNotes: [
+        'Code per loop (the server console also logs the loop and code):',
+        '1 ♂♄☉♃☿ · 2 ☉♃♀♂☽ · 3 ♀♂☿☉♄ · 4 ☿☉☽♀♃ · 5 ☽♀♄☿♂ · 6 ♄☿♃☽☉ · 7 ♃☽♂♄♀ · 8 = 1 again.',
+        'Fragments: L1 Hourglass, L2 Painting, L3 Letter, L4 Mirror, L5 Egg, L6 Hourglass, L7 Painting.',
+        'Loop count = cracks on the Hourglass + 1. Final question: "Yes" opens the door, "No" = another loop.',
+      ].join(' '),
+      config: {
+        loopSeconds: 90,
+        inspectSeconds: 15,
+        setting: 'A painted chamber. At the far end, a monolith paints over its own number. A voice, almost kind: '
+          + '“This hour will return to you, again and again, forever.” On the wall, seven runes form a great circle.',
+
+        // The great circle, in order (the old Chaldean order of the planets).
+        // Every loop, each rune of the code moves one step along this circle.
+        circle: [
+          { id: 'saturn', name: 'Saturn', symbol: '♄' },
+          { id: 'jupiter', name: 'Jupiter', symbol: '♃' },
+          { id: 'mars', name: 'Mars', symbol: '♂' },
+          { id: 'sun', name: 'Sun', symbol: '☉' },
+          { id: 'venus', name: 'Venus', symbol: '♀' },
+          { id: 'mercury', name: 'Mercury', symbol: '☿' },
+          { id: 'moon', name: 'Moon', symbol: '☽' },
+        ],
+        // The code in loop 1 (and 8, 15, ...).
+        baseCode: ['mars', 'saturn', 'sun', 'jupiter', 'mercury'],
+
+        // Five objects. `herrings` are shown whenever the object does NOT hold
+        // this loop's fragment (cycling by loop number).
+        objects: [
+          {
+            id: 'hourglass',
+            name: 'Hourglass',
+            herrings: [
+              'The sand falls upward, hesitates, and falls down again.',
+              'Inside the glass, a single grain refuses to fall.',
+            ],
+          },
+          {
+            id: 'mirror',
+            name: 'Mirror',
+            herrings: [
+              'Your reflection. It moves a few seconds after you do.',
+              'Your reflection is already looking at the door.',
+            ],
+          },
+          {
+            id: 'painting',
+            name: 'Painting',
+            herrings: [
+              'Under the varnish, a note from an earlier Expedition: “Moon, Venus, Sun, Mars, Saturn.” Whoever wrote it never left.',
+              'The painted figures have turned their backs to you.',
+            ],
+          },
+          {
+            id: 'egg',
+            name: 'Dragon Egg',
+            herrings: ['Warm, but silent.'],
+          },
+          {
+            id: 'letter',
+            name: 'Sealed Letter',
+            herrings: [
+              'The seal breaks. A single line: “Do not trust the Hourglass.”',
+              'The letter is addressed to you, in your own handwriting. The page is blank.',
+            ],
+          },
+        ],
+
+        // One fragment per loop, in this order; repeats every 7 loops.
+        fragments: [
+          { object: 'hourglass', text: '“Five runes guard the door, none twice. The Moon and the Morning Star were never among them.”' },
+          { object: 'painting', text: '“In the first world, the Sun stood in the very middle.”' },
+          { object: 'letter', text: '“Mars marched before the Sun, but never at its heels.”' },
+          { object: 'mirror', text: '“Mercury came first.”', mirrored: true },
+          { object: 'egg', text: '“The son follows the father, but keeps a step of distance.”' },
+          { object: 'hourglass', text: '“Each time the world returns, every rune in the lock takes one step along the great circle.”' },
+          { object: 'painting', text: '“The circle has seven stones. The eighth dawn is the first.”' },
+        ],
+
+        hint: { fromLoop: 5, text: 'The world forgets each time. You do not have to.' },
+
+        // Shown after the right code. "Yes" solves the stage, "No" = another loop.
+        question: {
+          text: 'The door does not open. The voice returns: “Would you live every one of these hours again — '
+            + 'exactly as they were, forever?”',
+        },
+      },
+    },
   ],
 
   // Only sent to /play and /tv once the final stage is cleared (phase 'gift'),

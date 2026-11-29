@@ -1,0 +1,172 @@
+/* The Eternal Return: a painted chamber — oil-dark crimson, varnish gold.
+   Classes are prefixed er-. The TV uses the same play.js (read-only), with
+   [data-view="tv"] switching to a two-column layout. */
+
+:root {
+  --th-bg: #0f0809;
+  --th-bg-2: #4a1820;
+  --th-surface: rgba(32, 16, 14, 0.72);
+  --th-surface-strong: rgba(70, 38, 26, 0.6);
+  --th-surface-border: rgba(217, 179, 108, 0.28);
+  --th-text: #f1e6d2;
+  --th-text-muted: rgba(241, 230, 210, 0.62);
+  --th-accent: #d9b36c;
+  --th-accent-strong: #a87c34;
+  --th-glow: rgba(217, 179, 108, 0.32);
+  --th-font-body: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+  --th-radius: 4px;
+  --th-radius-sm: 3px;
+  --th-title-spacing: 0.06em;
+}
+
+.er-room { position: relative; display: grid; gap: 14px; }
+.er-readings:empty { display: none; }
+
+/* Brushstroke texture on panels. */
+.er-panel {
+  background-image:
+    repeating-linear-gradient(115deg, transparent 0 9px, rgba(255, 230, 190, 0.025) 9px 11px),
+    radial-gradient(ellipse at 30% 0%, rgba(217, 179, 108, 0.08), transparent 70%);
+}
+.er-setting { font-style: italic; }
+
+/* --- Clock -------------------------------------------------------------------- */
+.er-clockbox { display: flex; align-items: center; gap: 14px; padding: 12px 18px; }
+.er-clock { font-family: var(--th-font-display); font-size: 2em; min-width: 3.2ch; font-variant-numeric: tabular-nums; }
+.er-bar { flex: 1; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; }
+.er-bar i { display: block; height: 100%; background: var(--th-accent); transform-origin: left; transition: transform 250ms linear; }
+.er-room.is-late .er-clock { color: var(--th-danger); }
+.er-room.is-late .er-bar i { background: var(--th-danger); }
+
+/* --- Objects ------------------------------------------------------------------ */
+.er-objects { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.er-object {
+  position: relative;
+  overflow: hidden;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 10px 12px;
+  font: inherit; text-align: left; color: var(--th-text);
+  background: var(--th-surface-strong);
+  border: 1px solid var(--th-surface-border);
+  border-radius: var(--th-radius-sm);
+  cursor: pointer;
+}
+.er-object.is-seen { border-color: var(--th-accent); }
+.er-object:disabled { cursor: default; }
+.er-object:disabled:not(.is-seen) { opacity: 0.45; }
+[data-view="tv"] .er-object:disabled { opacity: 1; } /* TV can't click anyway */
+
+/* Hourglass cracks: thin lines at fixed pseudo-random angles, one per return. */
+.er-cracks { position: absolute; inset: 0; pointer-events: none; }
+.er-cracks i {
+  position: absolute;
+  left: var(--x); top: var(--y); /* set per crack in play.js */
+  width: 34%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 220, 0.7), transparent);
+  transform: rotate(var(--rot));
+}
+
+.er-reading {
+  padding: 10px 14px;
+  border-left: 2px solid var(--th-accent);
+  background: rgba(0, 0, 0, 0.25);
+}
+.er-reading .th-text { font-style: italic; }
+.er-mirrored { display: inline-block; transform: scaleX(-1); }
+.er-hint { font-style: italic; }
+
+/* --- The great circle (also the keypad) ---------------------------------------- */
+.er-circle {
+  --size: min(78vw, 340px);
+  position: relative;
+  width: var(--size); height: var(--size);
+  margin: 4px auto;
+  border-radius: 50%;
+  border: 1px solid var(--th-surface-border);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(217, 179, 108, 0.08);
+}
+.er-rune {
+  --r: calc(var(--size) * 0.39);
+  --a: calc(var(--i) * 360deg / var(--n) - 90deg);
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--size) * 0.2); height: calc(var(--size) * 0.2);
+  margin: calc(var(--size) * -0.1) 0 0 calc(var(--size) * -0.1);
+  transform: translate(calc(cos(var(--a)) * var(--r)), calc(sin(var(--a)) * var(--r)));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--th-surface-border);
+  background: radial-gradient(circle at 40% 35%, rgba(90, 50, 30, 0.9), rgba(20, 10, 8, 0.95));
+  color: var(--th-accent);
+  font: inherit; cursor: pointer;
+  transition: box-shadow 200ms, border-color 200ms;
+}
+.er-rune:not(:disabled):active { border-color: var(--th-accent); box-shadow: 0 0 18px var(--th-glow); }
+.er-rune:disabled { cursor: default; }
+.er-rune__glyph { font-size: calc(var(--size) * 0.085); line-height: 1; font-family: 'Segoe UI Symbol', 'Noto Sans Symbols', 'DejaVu Sans', serif; }
+.er-rune__name { font-size: calc(var(--size) * 0.032); color: var(--th-text-muted); margin-top: 2px; }
+
+.er-slots {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: flex; gap: 4px;
+}
+.er-slot {
+  width: calc(var(--size) * 0.085); height: calc(var(--size) * 0.12);
+  display: flex; align-items: center; justify-content: center;
+  border-bottom: 2px solid var(--th-surface-border);
+  color: var(--th-accent);
+  font-size: calc(var(--size) * 0.07);
+  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols', 'DejaVu Sans', serif;
+}
+.er-slot.is-filled { border-color: var(--th-accent); }
+
+.er-actions { display: flex; gap: 10px; justify-content: center; }
+.er-actions .th-btn { flex: 1; }
+.er-question__text { font-size: 1.25em; font-style: italic; }
+
+/* --- Between loops ---------------------------------------------------------------- */
+.er-veil {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 10vw;
+  background: #050303; color: var(--th-text);
+  font-family: var(--th-font-display); font-size: 1.3em; text-align: center;
+  opacity: 0; pointer-events: none;
+}
+.er-veil.is-on { animation: er-veil 3.2s ease-in-out both; }
+@keyframes er-veil {
+  0% { opacity: 0; }
+  20%, 65% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .er-veil.is-on { animation-duration: 1.5s; } }
+
+/* --- TV: room info | what was read this hour | the circle ---------------------------- */
+[data-view="tv"] .er-room {
+  grid-template-columns: 1fr 1fr auto;
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    "head read clock"
+    "head read lock"
+    "look read lock"
+    "hint read lock";
+  align-items: start;
+  gap: 1.6vh 1.6vw;
+}
+[data-view="tv"] .er-head { grid-area: head; }
+[data-view="tv"] .er-clockbox { grid-area: clock; }
+[data-view="tv"] .er-look { grid-area: look; }
+[data-view="tv"] .er-readings { grid-area: read; display: grid; align-content: start; }
+[data-view="tv"] .er-hint { grid-area: hint; }
+[data-view="tv"] .er-lock,
+[data-view="tv"] .er-question { grid-area: lock; }
+[data-view="tv"] .er-question { width: min(34vw, 62vh); }
+[data-view="tv"] .er-circle { --size: min(30vw, 50vh); }
+[data-view="tv"] .er-objects { grid-template-columns: repeat(3, 1fr); font-size: 0.8em; }
+[data-view="tv"] .er-object { padding: 0.5em 0.7em; }
+[data-view="tv"] .er-setting { font-size: 0.75em; }
+[data-view="tv"] .er-clockbox { padding: 0.5em 1em; }
+[data-view="tv"] .th-title { font-size: 1.4em; }
+[data-view="tv"] .er-panel { padding: 1em 1.2em; gap: 0.6em; }
+[data-view="tv"] .er-readings { gap: 1vh; font-size: 0.85em; }
+[data-view="tv"] .er-reading { padding: 0.5em 0.9em; }
+[data-view="tv"] .er-reading .th-kicker { margin: 0; }
+[data-view="tv"] .er-hint { font-size: 0.85em; }

@@ -67,6 +67,8 @@ function sendViews(ctx) {
     lit: ((state.loop - 1) % config.circle.length) + 1,
     objects: config.objects.map((o) => ({ id: o.id, name: o.name })),
     inspected: state.inspected.map((id) => ({ id, ...readObject(config, state.loop, id) })),
+    // The runes the player has tapped so far this loop, so the TV can show them.
+    entry: state.entry || [],
     hint: state.loop >= config.hint.fromLoop ? config.hint.text : null,
     question: state.phase === 'question' ? config.question : null,
   };
@@ -98,6 +100,7 @@ function beginLoop(ctx, loop) {
     phase: 'loop',
     endsAt: Date.now() + config.loopSeconds * 1000,
     inspected: [],
+    entry: [], // runes typed so far (not checked until the player seals them)
   };
   // Handy for you while watching: the screens deliberately never show the count.
   console.log(`[eternalReturn] loop ${loop} — code: ${codeForLoop(config, loop).join(' ')}`);
@@ -152,6 +155,17 @@ function handleAction(ctx, payload) {
       state.inspected.push(object.id);
       schedule(ctx);
     }
+    sendViews(ctx);
+    return;
+  }
+
+  // The phone reports what's typed (after every tap/erase) so the TV can show
+  // it. It's only a display: the answer is still checked on 'code' below.
+  if (payload.type === 'entry' && state.phase === 'loop') {
+    const ids = config.circle.map((rune) => rune.id);
+    const runes = Array.isArray(payload.runes) ? payload.runes.map(String) : [];
+    if (runes.length > config.baseCode.length || !runes.every((id) => ids.includes(id))) return;
+    state.entry = runes;
     sendViews(ctx);
     return;
   }

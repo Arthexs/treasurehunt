@@ -78,6 +78,7 @@
         const me = local.get(root);
         me.entry.pop();
         renderEntry(root, me.view);
+        api.send({ type: 'entry', runes: me.entry.slice() });
       });
       seal.addEventListener('click', () => {
         const me = local.get(root);
@@ -127,11 +128,15 @@
       const me = local.get(root);
       me.view = view;
 
-      // A new loop: the world forgets, including whatever was being typed.
-      if (me.loopKey !== view.loopKey) {
+      // A new loop (or a fresh page load): start from what the server has,
+      // which is empty at the start of every loop — the world forgets.
+      // After that the phone keeps its own copy, so fast taps never get
+      // overwritten by an older echo from the server. The read-only TV and
+      // admin preview just mirror the server's copy on every update.
+      if (me.loopKey !== view.loopKey || api.readOnly) {
+        if (me.loopKey !== view.loopKey) me.lastTick = 0;
         me.loopKey = view.loopKey;
-        me.entry = [];
-        me.lastTick = 0;
+        me.entry = (view.entry || []).slice();
       }
 
       root.querySelector('#erSetting').textContent = view.setting;
@@ -148,6 +153,7 @@
             if (me.entry.length >= me.view.codeLength || me.view.phase !== 'loop') return;
             me.entry.push(rune.id);
             renderEntry(root, me.view);
+            api.send({ type: 'entry', runes: me.entry.slice() });
           });
           circle.appendChild(btn);
         });

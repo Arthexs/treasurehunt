@@ -28,7 +28,15 @@
       const view = me.view;
       if (!view || view.phase !== 'loop' || !view.endsAt) return;
       const left = view.endsAt - Date.now();
-      root.querySelector('#erClock').textContent = formatClock(left);
+      // Each character gets its own fixed-width box (see .er-clock in
+      // theme.css). Many serif fonts have digits of different widths/heights,
+      // which made the clock and the bar next to it wobble every second.
+      const text = formatClock(left);
+      if (me.clockText !== text) {
+        me.clockText = text;
+        const clock = root.querySelector('#erClock');
+        clock.replaceChildren(...[...text].map((ch) => TH.h('span', { class: ch === ':' ? 'is-colon' : '' }, ch)));
+      }
       root.querySelector('#erBar').style.transform = `scaleX(${Math.max(0, Math.min(1, left / view.loopMs))})`;
       root.querySelector('.er-room').classList.toggle('is-late', left < 15000);
       root.querySelectorAll('.er-object').forEach((btn) => {
@@ -144,10 +152,14 @@
           circle.appendChild(btn);
         });
       }
+      // Light the first `view.lit` runes (the circle starts at the top and runs
+      // clockwise) — this is how the player can tell which loop they're in.
+      circle.querySelectorAll('.er-rune').forEach((btn, i) => {
+        btn.classList.toggle('is-lit', i < view.lit);
+      });
       renderEntry(root, view);
 
-      // Objects. The hourglass shows one crack per return — that's the only
-      // way to count loops.
+      // Objects.
       const objects = root.querySelector('#erObjects');
       objects.innerHTML = '';
       view.objects.forEach((obj) => {
@@ -155,15 +167,6 @@
         const btn = h('button', { class: `er-object er-object--${obj.id}${seen ? ' is-seen' : ''}`, type: 'button', 'data-id': obj.id },
           h('span', {}, obj.name),
           h('small', { class: 'th-muted' }, seen ? 'seen' : `−${Math.round(view.inspectMs / 1000)}s`));
-        if (obj.id === 'hourglass') {
-          const cracks = h('span', { class: 'er-cracks', 'aria-hidden': 'true' });
-          // Fixed pseudo-random spots, so each crack stays put between loops.
-          for (let c = 0; c < view.cracks; c += 1) {
-            const style = `--x: ${8 + ((c * 37) % 60)}%; --y: ${12 + ((c * 53) % 76)}%; --rot: ${(c * 71) % 180 - 90}deg`;
-            cracks.appendChild(h('i', { style }));
-          }
-          btn.appendChild(cracks);
-        }
         btn.disabled = api.readOnly || view.phase !== 'loop';
         btn.addEventListener('click', () => api.send({ type: 'inspect', object: obj.id }));
         objects.appendChild(btn);

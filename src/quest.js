@@ -84,7 +84,7 @@ module.exports = {
         'Code per loop (the server console also logs the loop and code):',
         '1 ♂♄☉♃☿ · 2 ☉♃♀♂☽ · 3 ♀♂☿☉♄ · 4 ☿☉☽♀♃ · 5 ☽♀♄☿♂ · 6 ♄☿♃☽☉ · 7 ♃☽♂♄♀ · 8 = 1 again.',
         'Fragments: L1 Hourglass, L2 Painting, L3 Letter, L4 Mirror, L5 Egg, L6 Hourglass, L7 Painting.',
-        'Loop count = cracks on the Hourglass + 1. Final question: "Yes" opens the door, "No" = another loop.',
+        'Lit runes on the circle = loop number (from the top, clockwise; after all 7, only the top one again). Final question: "Yes" opens the door, "No" = another loop.',
       ].join(' '),
       config: {
         loopSeconds: 90,
@@ -142,7 +142,7 @@ module.exports = {
             id: 'letter',
             name: 'Sealed Letter',
             herrings: [
-              'The seal breaks. A single line: “Do not trust the Hourglass.”',
+              'The seal breaks. A single word, in your own handwriting: “Again.”',
               'The letter is addressed to you, in your own handwriting. The page is blank.',
             ],
           },

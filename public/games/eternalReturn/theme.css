@@ -32,7 +32,16 @@
 
 /* --- Clock -------------------------------------------------------------------- */
 .er-clockbox { display: flex; align-items: center; gap: 14px; padding: 12px 18px; }
-.er-clock { font-family: var(--th-font-display); font-size: 2em; min-width: 3.2ch; font-variant-numeric: tabular-nums; }
+.er-clock {
+  flex: none;
+  font-family: var(--th-font-display); font-size: 2em; line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+/* Fixed-width boxes per character (built in play.js), so the clock never
+   changes width or jumps, whatever font the phone/TV falls back to. */
+.er-clock span { display: inline-block; width: 0.66em; text-align: center; }
+.er-clock span.is-colon { width: 0.3em; }
 .er-bar { flex: 1; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; }
 .er-bar i { display: block; height: 100%; background: var(--th-accent); transform-origin: left; transition: transform 250ms linear; }
 .er-room.is-late .er-clock { color: var(--th-danger); }
@@ -55,16 +64,6 @@
 .er-object:disabled { cursor: default; }
 .er-object:disabled:not(.is-seen) { opacity: 0.45; }
 [data-view="tv"] .er-object:disabled { opacity: 1; } /* TV can't click anyway */
-
-/* Hourglass cracks: thin lines at fixed pseudo-random angles, one per return. */
-.er-cracks { position: absolute; inset: 0; pointer-events: none; }
-.er-cracks i {
-  position: absolute;
-  left: var(--x); top: var(--y); /* set per crack in play.js */
-  width: 34%; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 240, 220, 0.7), transparent);
-  transform: rotate(var(--rot));
-}
 
 .er-reading {
   padding: 10px 14px;
@@ -99,6 +98,12 @@
   color: var(--th-accent);
   font: inherit; cursor: pointer;
   transition: box-shadow 200ms, border-color 200ms;
+}
+/* Lit runes count the loops (set in play.js from view.lit). */
+.er-rune.is-lit {
+  border-color: var(--th-accent);
+  background: radial-gradient(circle at 40% 35%, rgba(170, 110, 50, 0.95), rgba(60, 28, 12, 0.95));
+  box-shadow: 0 0 16px var(--th-glow);
 }
 .er-rune:not(:disabled):active { border-color: var(--th-accent); box-shadow: 0 0 18px var(--th-glow); }
 .er-rune:disabled { cursor: default; }
@@ -141,7 +146,9 @@
 
 /* --- TV: room info | what was read this hour | the circle ---------------------------- */
 [data-view="tv"] .er-room {
-  grid-template-columns: 1fr 1fr auto;
+  /* The middle column (what was read) gets the most room: 5 readings plus
+     their labels is the tallest thing on screen, and wider = fewer lines. */
+  grid-template-columns: 1fr 1.35fr auto;
   grid-template-rows: auto auto auto 1fr;
   grid-template-areas:
     "head read clock"
@@ -149,7 +156,7 @@
     "look read lock"
     "hint read lock";
   align-items: start;
-  gap: 1.6vh 1.6vw;
+  gap: 1.2vh 1.4vw;
 }
 [data-view="tv"] .er-head { grid-area: head; }
 [data-view="tv"] .er-clockbox { grid-area: clock; }
@@ -160,13 +167,14 @@
 [data-view="tv"] .er-question { grid-area: lock; }
 [data-view="tv"] .er-question { width: min(34vw, 62vh); }
 [data-view="tv"] .er-circle { --size: min(30vw, 50vh); }
-[data-view="tv"] .er-objects { grid-template-columns: repeat(3, 1fr); font-size: 0.8em; }
-[data-view="tv"] .er-object { padding: 0.5em 0.7em; }
-[data-view="tv"] .er-setting { font-size: 0.75em; }
-[data-view="tv"] .er-clockbox { padding: 0.5em 1em; }
-[data-view="tv"] .th-title { font-size: 1.4em; }
-[data-view="tv"] .er-panel { padding: 1em 1.2em; gap: 0.6em; }
-[data-view="tv"] .er-readings { gap: 1vh; font-size: 0.85em; }
-[data-view="tv"] .er-reading { padding: 0.5em 0.9em; }
-[data-view="tv"] .er-reading .th-kicker { margin: 0; }
-[data-view="tv"] .er-hint { font-size: 0.85em; }
+[data-view="tv"] .er-objects { grid-template-columns: repeat(3, 1fr); font-size: 0.72em; gap: 0.5em; }
+[data-view="tv"] .er-object { padding: 0.4em 0.6em; }
+[data-view="tv"] .er-setting { font-size: 0.68em; }
+[data-view="tv"] .er-clockbox { padding: 0.4em 1em; }
+[data-view="tv"] .th-title { font-size: 1.25em; }
+[data-view="tv"] .er-panel { padding: 0.8em 1em; gap: 0.5em; }
+[data-view="tv"] .er-panel .th-kicker { font-size: 0.6em; }
+[data-view="tv"] .er-readings { gap: 0.8vh; font-size: 0.75em; }
+[data-view="tv"] .er-reading { padding: 0.4em 0.8em; }
+[data-view="tv"] .er-reading .th-kicker { margin: 0; font-size: 0.7em; }
+[data-view="tv"] .er-hint { font-size: 0.75em; padding: 0.6em 0.9em; }

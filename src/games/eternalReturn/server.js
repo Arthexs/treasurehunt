@@ -61,8 +61,10 @@ function sendViews(ctx) {
     setting: config.setting,
     circle: config.circle, // { id, name, symbol } — no answers in here
     codeLength: config.baseCode.length,
-    // One crack per return. Visual only: no number on screen.
-    cracks: state.loop - 1,
+    // How many runes on the circle are lit, counting clockwise from the top:
+    // 1 in loop 1, 7 in loop 7, back to 1 in loop 8. This lines up with the
+    // code shift, which also repeats every circle.length loops.
+    lit: ((state.loop - 1) % config.circle.length) + 1,
     objects: config.objects.map((o) => ({ id: o.id, name: o.name })),
     inspected: state.inspected.map((id) => ({ id, ...readObject(config, state.loop, id) })),
     hint: state.loop >= config.hint.fromLoop ? config.hint.text : null,

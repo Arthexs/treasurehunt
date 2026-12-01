@@ -102,8 +102,14 @@ function beginLoop(ctx, loop) {
     inspected: [],
     entry: [], // runes typed so far (not checked until the player seals them)
   };
-  // Handy for you while watching: the screens deliberately never show the count.
-  console.log(`[eternalReturn] loop ${loop} — code: ${codeForLoop(config, loop).join(' ')}`);
+  // Handy for you while watching: the screens deliberately never show the
+  // count. Shown on /admin (only) and in the server console.
+  const runes = codeForLoop(config, loop).map((id) => config.circle.find((r) => r.id === id));
+  const fragment = fragmentForLoop(config, loop);
+  const info = `Loop ${loop} — code: ${runes.map((r) => `${r.symbol}︎ ${r.name}`).join(' · ')}`
+    + ` (fragment in the ${config.objects.find((o) => o.id === fragment.object).name})`;
+  ctx.adminInfo(`Answer — ${info}`);
+  console.log(`[eternalReturn] ${info}`);
   ctx.setStep('loop');
   sendViews(ctx);
   schedule(ctx);
@@ -182,6 +188,7 @@ function handleAction(ctx, payload) {
     clearTimeout(timer); // the clock stops for the final question
     ctx.event('right');
     state.phase = 'question';
+    ctx.adminInfo('Answer — final question: “Yes” opens the door (“No” starts another loop).');
     ctx.setStep('question');
     sendViews(ctx);
     return;

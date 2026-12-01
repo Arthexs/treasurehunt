@@ -7,15 +7,14 @@
 // stone is a typed answer with no time limit.
 //
 // A wrong answer or a timeout ("a fall") sends the player back to the last
-// waystone (stone 1, 7 or 13); that stretch is rebuilt with the same worlds in
+// waystone (config.waystones, e.g. stone 1, 5, 10 or 15); that stretch is rebuilt with the same worlds in
 // a new order, preferring the question of the tier they haven't seen yet.
 // Failing the 19th stone sends them back to stone 1, but every stone keeps the
 // question they already answered ("remembered"), and Grimble whispers on all
 // of them.
 //
 // Extras: Grimble (a liar) whispers in the last 5 s on some stones, and
-// "damaged tomes" wash out a word or a wrong option until the player spends
-// 5 s of the timer to restore it.
+// "damaged tomes" wash out a word or a wrong option for good.
 //
 // All content and tuning lives in src/content/remembrance.js (the stage's
 // config). Timing works like eternalReturn: the server owns absolute times in
@@ -149,7 +148,7 @@ function makeStone(ctx, pos, worldId, q) {
 
 // Decide which stones Grimble visits, from stone index `from` onward (stones
 // before it were already crossed this run, so they're left as they were):
-// ~1 in 4, never two in a row, never before grimbleFromStone, never on 19,
+// grimbleChance per stone, never two in a row, never before grimbleFromStone, never on 19,
 // always on remembered stones, and at least grimbleMinPerRun in total.
 function rollGrimble(config, stones, from) {
   const eligible = (i) => i + 1 >= config.grimbleFromStone;
@@ -220,9 +219,9 @@ function stoneView(ctx) {
   }
   const stone = state.stones[state.at];
   const question = questionOf(config, stone);
-  const damage = state.restored ? null : stone.damage;
+  const { damage } = stone;
   // Washed-out words and options are sent as blanks (no text), so the screen
-  // really can't show them until the player restores the page.
+  // really can't show them.
   let markIndex = -1;
   const segments = parseQuestion(question.q).map((part) => {
     if (!part.mark) return { text: part.text };
@@ -240,7 +239,6 @@ function stoneView(ctx) {
     question: segments,
     options: stone.options.map((text, i) => (damage && damage.option === i ? { smudge: true } : { text })),
     selected: state.selected,
-    damaged: !!damage,
     whisper: state.whisper ? state.whisper.text : null,
   };
 }
@@ -265,7 +263,6 @@ function sendViews(ctx) {
       questionAt: state.questionAt,
       endsAt: state.endsAt,
       whisperMs: config.whisperSeconds * 1000,
-      restoreMs: config.restoreCostSeconds * 1000,
       stone: stoneView(ctx),
     });
   }
@@ -321,7 +318,6 @@ function beginStone(ctx, delayMs = 0) {
   const final = state.at >= total;
   state.key = newKey();
   state.selected = null;
-  state.restored = false;
   state.whisper = null;
   state.questionAt = Date.now() + delayMs + config.spineSeconds * 1000;
   // The 19th stone has no time limit (endsAt stays null).
@@ -407,7 +403,6 @@ function start(ctx) {
     questionAt: null,
     endsAt: null,
     selected: null,
-    restored: false,
     whisper: null, // { text, pushed } once Grimble has spoken on this stone
     falls: 0,
     resets: 0,
@@ -473,17 +468,6 @@ function handleAction(ctx, payload) {
     ctx.event('right');
     state.at += 1;
     beginStone(ctx);
-    return;
-  }
-
-  // "Hold the lantern closer": restore the washed-out text for 5 s of time.
-  if (payload.type === 'restore' && stone && stone.damage && !state.restored) {
-    const cost = config.restoreCostSeconds * 1000;
-    if (state.endsAt - Date.now() <= cost + 500) return; // not enough time left
-    state.endsAt -= cost;
-    state.restored = true;
-    sendViews(ctx);
-    advance(ctx); // the whisper may be due now
     return;
   }
 

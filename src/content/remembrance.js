@@ -13,31 +13,29 @@
 
 module.exports = {
   // --- Tuning (see "How long the trial takes" in the design doc) -------------
-  questionSeconds: 30, // the timer per multiple-choice stone
+  questionSeconds: 40, // the timer per multiple-choice stone
   // (the open 19th stone has no time limit)
-  spineSeconds: 3, // inscription shown before each question; no timer then
+  spineSeconds: 6, // inscription shown before each question; no timer then
   whisperSeconds: 5, // Grimble speaks when this much time is left
-  grimbleChance: 0.25, // ~1 in 4 stones (try 0.2)
+  grimbleChance: 0.75, // chance per eligible stone (he still never visits two in a row)
   grimbleMinPerRun: 2,
   grimbleFromStone: 4, // never on stones 1–3 (nor 19)
-  damageChance: 1 / 3, // Fan + Hardcore stones only
-  restoreCostSeconds: 5, // "Hold the lantern closer"
+  damageChance: 0.1, // ~1 in 10 Fan + Hardcore stones lose a word or an option
   // The stones a fall sends you back to (1-based): a fall on stone 9 returns
-  // you to 7. For the "extra waystone after stone 15" tuning option, add 16.
-  waystones: [1, 7, 13],
+  // you to 5.
+  waystones: [1, 5, 10, 15],
   // Stones 1–6 Fan, 7–12 Hardcore, 13–18 Deep cut.
   tiers: ['fan', 'fan', 'fan', 'fan', 'fan', 'fan',
     'hardcore', 'hardcore', 'hardcore', 'hardcore', 'hardcore', 'hardcore',
     'deep', 'deep', 'deep', 'deep', 'deep', 'deep'],
 
   // --- Words ------------------------------------------------------------------
-  // One continuous little story: leaving the hall, reaching the river, and
-  // the voice that sets the rules. (Ithilwen, the Well, the Doubter and Lethe
-  // are mentioned on purpose: the 19th stone asks about them.)
+  // The intro from the design doc. (Lethe, Grimble, Mnemosyne and the
+  // Lantern of Names are mentioned on purpose: the 19th stone asks about them.)
   intro: [
-    'You leave the hall of ghosts with the Lantern of Names in your hands. Ithilwen, the elf who once stole it and hid it in the Well, watches you go without a word. Behind her, the Doubter murmurs that perhaps none of this is happening at all.',
-    'The path ends at a river that makes no sound and shows no reflection: Lethe, the river of forgetting. Eighteen stones cross it, each carved with the spine of a book from the Library’s far shelves, and a nineteenth stands alone near the other shore. Beyond it, a pool shines silver.',
-    'As you step to the water’s edge, the Lantern flickers and a voice rises from the pool. “I am Mnemosyne. Every world on these shelves, you once knew, until you drank from Lethe and forgot. Name them truly and the Lantern will hold. Name them falsely, and the river takes back every stone you crossed.”',
+    'You leave the Hall of Echoes carrying the warm Lantern of Names, stepping into the deepest room of the Library. Before you lies Lethe, the river of forgetting, spanned by a bridge of eighteen stones—each one carved from the spine of a world you once knew in a life before this one, then drank away. The dark river is rising, its waters lapping hungrily at the lower stones.',
+    'Three waystones stand high above the current like silent anchors. As you step onto the bridge, the Lantern’s steady glow pierces the gloom, though where the dark water has soaked into the pages, the ancient text has grown pale. You are not alone in the crossing: Grimble the Rhetorician has followed you into the dark. A stubborn shade who died rather than lose an argument, he lingers at your shoulder, whispering smooth, convincing falsehoods just as you search your memory for a name.',
+    'Beyond the last of the eighteen stones stands a nineteenth, pale and uncarved. Past it shimmers the silver pool of Mnemosyne, where the Orphic dead once drank to reclaim everything they had lost. Step onto the first stone and speak true; the path forward belongs entirely to what you refuse to let go.',
   ],
   rememberedGreeting: '“This one you knew. Do you still?”',
   finalLead: 'The nineteenth stone stands alone. No spine, no choices. Only the trial itself.',
@@ -102,9 +100,9 @@ module.exports = {
   // --- The 19th stone: open questions about the trial itself --------------------
   final: [
     { q: 'What is the name of the river beneath you?', answers: ['Lethe', 'River Lethe'] },
-    { q: 'Who stole the Lantern of Names?', answers: ['Ithilwen'] },
-    { q: 'Where was the Lantern hidden?', answers: ['Well'] },
-    { q: 'Which school speaks only in “perhaps”?', answers: ['Doubter', 'Pyrrhonist', 'Pyrrho', 'Skeptic', 'Sceptic'] },
+    { q: 'Who followed you onto the bridge?', answers: ['Grimble', 'Rhetorician', 'Grimble the Rhetorician'] },
+    { q: 'Whose pool waits beyond the last stone?', answers: ['Mnemosyne'] },
+    { q: 'What have you carried across the bridge?', answers: ['Lantern of Names', 'Lantern'] },
   ],
 
   // --- The eighteen worlds ---------------------------------------------------------

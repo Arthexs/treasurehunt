@@ -49,8 +49,6 @@
     const left = view.endsAt - now;
     el(root, 'rmClock').textContent = String(Math.max(0, Math.ceil(left / 1000)));
     root.querySelector('.rm-trial').classList.toggle('is-late', left < 5000);
-    const restore = el(root, 'rmRestore');
-    if (restore) restore.disabled = left <= view.restoreMs + 500;
 
     if (!api.readOnly) {
       if (left <= view.whisperMs && !me.whisperTicked) {
@@ -131,9 +129,6 @@
       const begin = h('button', { class: 'th-btn', type: 'button' }, 'Step onto the first stone');
       begin.addEventListener('click', () => api.send({ type: 'begin' }));
 
-      const restore = h('button', { class: 'th-btn th-btn--ghost', id: 'rmRestore', type: 'button' }, 'Hold the lantern closer (−5 s)');
-      restore.addEventListener('click', () => api.send({ type: 'restore' }));
-
       const confirm = h('button', { class: 'th-btn', id: 'rmConfirm', type: 'button' }, 'Speak this name');
       confirm.addEventListener('click', () => {
         const me = local.get(root);
@@ -182,7 +177,7 @@
           h('div', { class: 'th-clue rm-grimble', id: 'rmGrimble', hidden: true },
             h('p', { class: 'th-kicker' }, 'Grimble whispers'),
             h('p', { class: 'th-text', id: 'rmGrimbleText' })),
-          api.readOnly ? null : h('div', { class: 'rm-actions' }, restore, confirm)),
+          api.readOnly ? null : h('div', { class: 'rm-actions' }, confirm)),
 
         h('section', { class: 'th-panel th-stack th-center rm-pool', id: 'rmPool', hidden: true },
           h('p', { class: 'th-kicker' }, 'Mnemosyne’s pool'),
@@ -255,8 +250,6 @@
       grimble.hidden = !stone.whisper;
       el(root, 'rmGrimbleText').textContent = stone.whisper || '';
 
-      const restore = el(root, 'rmRestore');
-      if (restore) restore.hidden = !stone.damaged;
       const confirm = el(root, 'rmConfirm');
       if (confirm) confirm.hidden = stone.final;
 

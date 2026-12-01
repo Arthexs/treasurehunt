@@ -85,8 +85,8 @@ module.exports = {
       adminNotes: [
         '18 stones (one per fandom; 1–6 Fan, 7–12 Hardcore, 13–18 Deep cut) + an open 19th stone.',
         'The server console logs every stone’s answer (and whether Grimble/damage is on it).',
-        'A fall returns to stone 1, 7 or 13. Failing stone 19 resets to stone 1 with remembered questions.',
-        'Stone 19 answers: Lethe · Ithilwen · Well · Doubter/Pyrrhonist/Skeptic.',
+        'A fall returns to stone 1, 5, 10 or 15. Failing stone 19 resets to stone 1 with remembered questions.',
+        'Stone 19 answers: Lethe · Grimble/Rhetorician · Mnemosyne · Lantern (of Names).',
       ].join(' '),
       config: require('./content/remembrance'),
     },

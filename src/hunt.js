@@ -132,6 +132,7 @@ function stateFor(room) {
     tvView: p.tvView,
     gift: quest.gift,
     joinUrl: lobbyInfo.joinUrl,
+    adminInfo: p.phase === 'stage' ? p.adminInfo || null : null,
     stages: base.stages.map((s, index) => ({
       ...s,
       gameId: quest.stages[index].gameId,
@@ -218,6 +219,16 @@ function makeCtx() {
       state.progress.step = step;
     },
 
+    // Live text for /admin only, e.g. the answer to what's on screen right
+    // now, so you can test a stage without knowing it by heart. Pass null to
+    // clear. Only the admin room receives it.
+    adminInfo(text) {
+      if (!isLive()) return;
+      state.progress.adminInfo = text == null ? null : String(text);
+      persist();
+      io.to('admin').emit('hunt:state', stateFor('admin'));
+    },
+
     // Forgiving comparison (ignores case, accents, punctuation, extra spaces).
     check(input, accepted) {
       return isMatch(input, accepted);
@@ -250,6 +261,7 @@ function beginStage(index) {
   p.playView = null;
   p.tvView = null;
   p.step = null;
+  p.adminInfo = null;
   p.attempts[stage.id] = (p.attempts[stage.id] || 0) + 1;
   delete p.solved[stage.id]; // replaying a stage (restart/jump) un-solves it
   if (!p.startedAt) p.startedAt = Date.now();

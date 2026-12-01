@@ -24,6 +24,9 @@ function freshProgress() {
     // Free-form label the game sets via ctx.setStep(); ends up as
     // data-step="..." on the page so CSS can style each step differently.
     step: null,
+    // Live info for /admin only (e.g. the current question's answer), set by
+    // the game via ctx.adminInfo(). Never sent to /play or /tv.
+    adminInfo: null,
     // stageId -> number of times it was started (retries count)
     attempts: {},
     // stageId -> timestamp it was solved

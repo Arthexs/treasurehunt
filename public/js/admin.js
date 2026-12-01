@@ -22,6 +22,10 @@ function render(state) {
   $('status').textContent = `${PHASE_LABELS[p] || p}${stageText}`;
   $('links').textContent = `Phone: ${state.joinUrl} · TV: ${state.joinUrl.replace(/\/play$/, '/tv')}`;
 
+  // Live info from the current stage's game (ctx.adminInfo), e.g. the answer.
+  $('adminInfo').hidden = !state.adminInfo;
+  $('adminInfo').textContent = state.adminInfo || '';
+
   $('startBtn').hidden = p !== 'lobby';
   $('continueBtn').hidden = !(p === 'intro' || p === 'cleared');
   $('skipBtn').hidden = p !== 'stage';

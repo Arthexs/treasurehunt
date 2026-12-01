@@ -4,7 +4,7 @@
 //
 // The view comes from src/games/remembrance/server.js sendViews(). Each stone
 // first shows its spine inscription until view.questionAt, then the question
-// and the shrinking lantern flame until view.endsAt. Both are server times, so
+// and a countdown until view.endsAt (none on the 19th stone: endsAt is null). Both are server times, so
 // they're compared with TH.serverNow() to keep phone and TV in step.
 (function () {
   // Per-screen bits that aren't part of the view: the timer, and the phone's
@@ -16,25 +16,8 @@
 
   // --- The clock ------------------------------------------------------------
 
-  // The flame runs as one smooth CSS transition from its current size down to
-  // a stub at endsAt. Restarted whenever the view changes or the spine ends.
-  function syncFlame(root, view) {
-    const flame = el(root, 'rmFlame');
-    const now = TH.serverNow();
-    const asking = now >= view.questionAt;
-    const left = Math.max(0, view.endsAt - Math.max(now, view.questionAt));
-    const size = (fraction) => `scale(${0.12 + 0.88 * Math.min(1, fraction)})`;
-    flame.style.transition = 'none';
-    flame.style.transform = size(left / view.durationMs);
-    void flame.offsetWidth; // apply the jump now, so the transition starts from here
-    if (asking && left > 0) {
-      flame.style.transition = `transform ${left}ms linear`;
-      flame.style.transform = size(0);
-    }
-  }
-
   // Switches spine -> question at questionAt, redraws the seconds, and tells
-  // the server when Grimble or the end of the flame is due (only matters after
+  // the server when Grimble or the end of the time is due (only matters after
   // a server restart, when its own timer is gone). Reschedules itself for the
   // next moment something changes. Every call cancels the pending one first,
   // so there's never more than one chain per screen.
@@ -52,13 +35,16 @@
     el(root, 'rmAsk').hidden = inSpine;
     if (me.inSpine !== inSpine) {
       me.inSpine = inSpine;
-      syncFlame(root, view);
       if (!inSpine && view.stone.final && !api.readOnly) el(root, 'rmSayInput').focus();
     }
     if (inSpine) {
       me.timer = setTimeout(() => tick(root, api), view.questionAt - now + 15);
       return;
     }
+
+    // The 19th stone has no time limit: no clock, nothing to schedule.
+    el(root, 'rmClock').hidden = view.endsAt == null;
+    if (view.endsAt == null) return;
 
     const left = view.endsAt - now;
     el(root, 'rmClock').textContent = String(Math.max(0, Math.ceil(left / 1000)));
@@ -187,9 +173,7 @@
           h('p', { class: 'th-text rm-greeting', id: 'rmGreeting', hidden: true })),
 
         h('section', { class: 'th-stack rm-ask', id: 'rmAsk', hidden: true },
-          h('div', { class: 'rm-flamebox' },
-            h('div', { class: 'rm-lantern' }, h('div', { class: 'rm-flame', id: 'rmFlame' }, h('i'))),
-            h('span', { class: 'rm-clock', id: 'rmClock' })),
+          h('div', { class: 'rm-clock', id: 'rmClock' }),
           h('div', { class: 'th-panel th-stack rm-card', id: 'rmCard' },
             h('p', { class: 'th-kicker', id: 'rmAskKicker' }),
             h('p', { class: 'rm-q', id: 'rmQ' })),
@@ -276,7 +260,6 @@
       const confirm = el(root, 'rmConfirm');
       if (confirm) confirm.hidden = stone.final;
 
-      syncFlame(root, view);
       tick(root, api);
     },
 

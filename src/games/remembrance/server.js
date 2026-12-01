@@ -3,7 +3,8 @@
 // 18 stones (one per world, random order; 1–6 Fan, 7–12 Hardcore, 13–18
 // Deep cut) and a final open 19th stone. Each stone first shows its world's
 // "spine inscription" for a few seconds (no timer), then a multiple-choice
-// question with a 20 s lantern flame. Select an option, then confirm it.
+// question with a 30 s timer. Select an option, then confirm it. The 19th
+// stone is a typed answer with no time limit.
 //
 // A wrong answer or a timeout ("a fall") sends the player back to the last
 // waystone (stone 1, 7 or 13); that stretch is rebuilt with the same worlds in
@@ -14,7 +15,7 @@
 //
 // Extras: Grimble (a liar) whispers in the last 5 s on some stones, and
 // "damaged tomes" wash out a word or a wrong option until the player spends
-// 5 s of flame to restore it.
+// 5 s of the timer to restore it.
 //
 // All content and tuning lives in src/content/remembrance.js (the stage's
 // config). Timing works like eternalReturn: the server owns absolute times in
@@ -263,7 +264,6 @@ function sendViews(ctx) {
       key: state.key, // changes every stone attempt
       questionAt: state.questionAt,
       endsAt: state.endsAt,
-      durationMs: (state.at >= total ? config.finalSeconds : config.questionSeconds) * 1000,
       whisperMs: config.whisperSeconds * 1000,
       restoreMs: config.restoreCostSeconds * 1000,
       stone: stoneView(ctx),
@@ -281,7 +281,7 @@ function currentStone(state) {
 function schedule(ctx) {
   clearTimeout(timer);
   const state = ctx.state;
-  if (!state || state.phase !== 'stone') return;
+  if (!state || state.phase !== 'stone' || state.endsAt == null) return; // 19th stone: no clock
   const stone = currentStone(state);
   let due = state.endsAt;
   if (stone && stone.grimble && !state.whisper) due = Math.min(due, state.endsAt - ctx.config.whisperSeconds * 1000);
@@ -294,11 +294,11 @@ function schedule(ctx) {
   }, Math.max(0, due - Date.now()) + 20);
 }
 
-// Acts on whatever is due: Grimble's whisper, or the flame going out.
+// Acts on whatever is due: Grimble's whisper, or the time running out.
 // Returns true if the player fell (so the caller should stop).
 function advance(ctx) {
   const { config, state } = ctx;
-  if (!state || state.phase !== 'stone') return false;
+  if (!state || state.phase !== 'stone' || state.endsAt == null) return false;
   const now = Date.now();
   if (now >= state.endsAt) {
     fall(ctx, 'timeout');
@@ -324,17 +324,22 @@ function beginStone(ctx, delayMs = 0) {
   state.restored = false;
   state.whisper = null;
   state.questionAt = Date.now() + delayMs + config.spineSeconds * 1000;
-  state.endsAt = state.questionAt + (final ? config.finalSeconds : config.questionSeconds) * 1000;
+  // The 19th stone has no time limit (endsAt stays null).
+  state.endsAt = final ? null : state.questionAt + config.questionSeconds * 1000;
 
-  // Handy for you while watching (the screens never show the answer).
+  // The answer, for you on /admin and in the server console (the player's
+  // screens never get it).
+  let info;
   if (final) {
-    console.log(`[remembrance] stone ${total + 1} (final): ${config.final[state.finalQ].answers.join(' / ')}`);
+    info = `Stone ${total + 1} (final, typed): ${config.final[state.finalQ].answers.join(' / ')}`;
   } else {
     const stone = state.stones[state.at];
     const world = worldById(config, stone.worldId);
-    console.log(`[remembrance] stone ${state.at + 1} (${world.name}, ${stone.tier}${stone.grimble ? ', Grimble' : ''}`
-      + `${stone.damage ? ', damaged' : ''}${stone.remembered ? ', remembered' : ''}): ${stone.options[stone.correct]}`);
+    const extras = [stone.tier, stone.grimble && 'Grimble', stone.damage && 'damaged', stone.remembered && 'remembered'].filter(Boolean);
+    info = `Stone ${state.at + 1} (${world.name}, ${extras.join(', ')}): ${stone.options[stone.correct]}`;
   }
+  ctx.adminInfo(`Answer — ${info}`);
+  console.log(`[remembrance] ${info}`);
   ctx.setStep(final ? 'final' : 'stone');
   sendViews(ctx);
   schedule(ctx);
@@ -412,6 +417,7 @@ function start(ctx) {
   ctx.state.stones = order.map((worldId, i) => makeStone(ctx, i, worldId));
   rollGrimble(config, ctx.state.stones, 0);
   ctx.setStep('intro');
+  ctx.adminInfo('Intro. Waiting for the player to step onto the first stone.');
   sendViews(ctx);
 }
 
@@ -435,12 +441,12 @@ function handleAction(ctx, payload) {
   if (state.phase !== 'stone') return;
 
   if (payload.type === 'tick') {
-    // The phone's countdown reached a moment (whisper or flame out). Only
+    // The phone's countdown reached a moment (whisper or time up). Only
     // acts if the server agrees.
     advance(ctx);
     return;
   }
-  if (advance(ctx)) return; // the flame went out before this arrived
+  if (advance(ctx)) return; // time ran out before this arrived
 
   // Nothing counts before the question is actually on screen.
   if (Date.now() < state.questionAt - 200) return;
@@ -470,10 +476,10 @@ function handleAction(ctx, payload) {
     return;
   }
 
-  // "Hold the lantern closer": restore the washed-out text for 5 s of flame.
+  // "Hold the lantern closer": restore the washed-out text for 5 s of time.
   if (payload.type === 'restore' && stone && stone.damage && !state.restored) {
     const cost = config.restoreCostSeconds * 1000;
-    if (state.endsAt - Date.now() <= cost + 500) return; // not enough flame left
+    if (state.endsAt - Date.now() <= cost + 500) return; // not enough time left
     state.endsAt -= cost;
     state.restored = true;
     sendViews(ctx);
@@ -493,6 +499,7 @@ function handleAction(ctx, payload) {
     clearTimeout(timer);
     ctx.event('right');
     state.phase = 'pool';
+    ctx.adminInfo('Crossed. Waiting for the player to drink from the pool.');
     ctx.setStep('pool');
     sendViews(ctx);
   }

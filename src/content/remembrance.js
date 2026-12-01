@@ -13,10 +13,10 @@
 
 module.exports = {
   // --- Tuning (see "How long the trial takes" in the design doc) -------------
-  questionSeconds: 20, // the lantern flame per stone (try 25 if runs drag)
-  finalSeconds: 45, // the open 19th stone
+  questionSeconds: 30, // the timer per multiple-choice stone
+  // (the open 19th stone has no time limit)
   spineSeconds: 3, // inscription shown before each question; no timer then
-  whisperSeconds: 5, // Grimble speaks when this much flame is left
+  whisperSeconds: 5, // Grimble speaks when this much time is left
   grimbleChance: 0.25, // ~1 in 4 stones (try 0.2)
   grimbleMinPerRun: 2,
   grimbleFromStone: 4, // never on stones 1–3 (nor 19)
@@ -31,10 +31,13 @@ module.exports = {
     'deep', 'deep', 'deep', 'deep', 'deep', 'deep'],
 
   // --- Words ------------------------------------------------------------------
+  // One continuous little story: leaving the hall, reaching the river, and
+  // the voice that sets the rules. (Ithilwen, the Well, the Doubter and Lethe
+  // are mentioned on purpose: the 19th stone asks about them.)
   intro: [
-    'The hall falls silent behind you. Ithilwen, the elf who stole the Lantern of Names, still sits by the Well where she hid it, watching the water flow. Somewhere among the ghosts, the Doubter murmurs that perhaps you were never there at all.',
-    'Ahead lies a river with no sound and no reflection: Lethe, the river of forgetting. Eighteen stones cross it, and a nineteenth stands alone at the end. Each is carved with the spine of a book. Far off, a pool shines silver.',
-    '“I am Mnemosyne. Every world on these shelves, you once knew. You drank from Lethe and forgot. Cross by remembering. Speak true names and the Lantern will hold. Speak falsely, and the river will take back everything you crossed.”',
+    'You leave the hall of ghosts with the Lantern of Names in your hands. Ithilwen, the elf who once stole it and hid it in the Well, watches you go without a word. Behind her, the Doubter murmurs that perhaps none of this is happening at all.',
+    'The path ends at a river that makes no sound and shows no reflection: Lethe, the river of forgetting. Eighteen stones cross it, each carved with the spine of a book from the Library’s far shelves, and a nineteenth stands alone near the other shore. Beyond it, a pool shines silver.',
+    'As you step to the water’s edge, the Lantern flickers and a voice rises from the pool. “I am Mnemosyne. Every world on these shelves, you once knew, until you drank from Lethe and forgot. Name them truly and the Lantern will hold. Name them falsely, and the river takes back every stone you crossed.”',
   ],
   rememberedGreeting: '“This one you knew. Do you still?”',
   finalLead: 'The nineteenth stone stands alone. No spine, no choices. Only the trial itself.',

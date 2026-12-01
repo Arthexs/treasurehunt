@@ -383,3 +383,4 @@ img { max-width: 100%; display: block; }
 .th-preview--tv { aspect-ratio: 16 / 9; }
 .th-preview--play { aspect-ratio: 9 / 18; }
 .th-status { font-size: 1.1em; }
+.th-admin-info { margin-top: 12px; white-space: pre-line; font-size: 1em; }

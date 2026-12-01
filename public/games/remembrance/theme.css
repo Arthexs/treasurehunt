@@ -1,5 +1,5 @@
 /* The Trial of Remembrance: a silent river at night — ink blue water, moon
-   silver stone, one warm lantern. Classes are prefixed rm-. The TV uses the
+   silver stone, one warm gold. Classes are prefixed rm-. The TV uses the
    same play.js (read-only); [data-view="tv"] rules at the bottom resize it. */
 
 :root {
@@ -18,8 +18,8 @@
   --th-radius: 6px;
   --th-radius-sm: 4px;
   --th-title-spacing: 0.05em;
-  --rm-flame: #ffc56b;
-  --rm-flame-glow: rgba(255, 180, 80, 0.45);
+  --rm-gold: #ffc56b; /* the current stone + the selected answer */
+  --rm-gold-glow: rgba(255, 180, 80, 0.45);
 }
 
 .rm-trial { display: grid; gap: 14px; }
@@ -41,7 +41,7 @@
 .rm-stone.is-final { margin-left: 10px; height: 16px; flex-basis: 18px; border-color: var(--th-accent); }
 .rm-stone.is-remembered { box-shadow: 0 0 6px var(--th-glow); }
 .rm-stone.is-crossed { background: var(--th-accent-strong); }
-.rm-stone.is-current { background: var(--rm-flame); box-shadow: 0 0 10px var(--rm-flame-glow); }
+.rm-stone.is-current { background: var(--rm-gold); box-shadow: 0 0 10px var(--rm-gold-glow); }
 
 /* --- The spine of the book -------------------------------------------------- */
 .rm-spine { padding: 8px 0; }
@@ -74,38 +74,14 @@
   to { opacity: 1; transform: none; filter: none; }
 }
 
-/* --- Lantern flame + seconds ------------------------------------------------- */
-.rm-flamebox { display: flex; align-items: center; justify-content: center; gap: 14px; }
-.rm-lantern {
-  width: 46px; height: 62px;
-  display: flex; align-items: flex-end; justify-content: center;
-  padding-bottom: 8px;
-  border: 1px solid var(--th-surface-border);
-  border-radius: 12px 12px 6px 6px;
-  background: radial-gradient(ellipse at 50% 80%, rgba(255, 180, 80, 0.16), transparent 70%);
-}
-/* Sized by syncFlame() in play.js (shrinks to a stub as time runs out). */
-.rm-flame { width: 22px; height: 40px; transform-origin: 50% 100%; }
-.rm-flame i {
-  display: block; width: 100%; height: 100%;
-  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
-  background: radial-gradient(ellipse at 50% 75%, #fff4d6 0 18%, var(--rm-flame) 45%, rgba(255, 120, 40, 0.7) 75%, transparent 76%);
-  box-shadow: 0 0 22px var(--rm-flame-glow);
-  transform-origin: 50% 100%;
-  animation: rm-flicker 1.6s ease-in-out infinite alternate;
-}
-@keyframes rm-flicker {
-  0% { transform: scale(1, 1) rotate(-2deg); }
-  40% { transform: scale(0.94, 1.05) rotate(1.5deg); }
-  100% { transform: scale(1.03, 0.96) rotate(-1deg); }
-}
+/* --- Timer: just the seconds, centred ----------------------------------------- */
 .rm-clock {
-  min-width: 2ch;
-  font-family: var(--th-font-display); font-size: 2em; line-height: 1;
+  text-align: center;
+  font-family: var(--th-font-display); font-size: 2.6em; line-height: 1;
   font-variant-numeric: lining-nums tabular-nums;
+  color: var(--th-accent);
 }
 .rm-trial.is-late .rm-clock { color: var(--th-danger); }
-.rm-trial.is-late .rm-flame i { animation-duration: 0.35s; }
 
 /* --- Question and options ------------------------------------------------------ */
 .rm-card.is-remembered { border-color: var(--th-accent); box-shadow: var(--th-shadow), 0 0 24px var(--th-glow); }
@@ -135,9 +111,9 @@
   transition: border-color 150ms, box-shadow 150ms, background 150ms;
 }
 .rm-option.is-selected {
-  border-color: var(--rm-flame);
+  border-color: var(--rm-gold);
   background: rgba(255, 197, 107, 0.12);
-  box-shadow: 0 0 0 2px var(--rm-flame-glow);
+  box-shadow: 0 0 0 2px var(--rm-gold-glow);
 }
 .rm-option:disabled { cursor: default; }
 [data-view="tv"] .rm-option:disabled { opacity: 1; }
@@ -174,6 +150,5 @@
 [data-view="tv"] .rm-book__text { font-size: 1.8em; }
 [data-view="tv"] .rm-options { grid-template-columns: 1fr 1fr; }
 [data-view="tv"] .rm-q { font-size: 1.5em; }
-[data-view="tv"] .rm-lantern { transform: scale(1.4); margin: 0 1em; }
-[data-view="tv"] .rm-clock { font-size: 2.6em; }
+[data-view="tv"] .rm-clock { font-size: 3.2em; }
 [data-view="tv"] .rm-intro .th-text { font-size: 0.95em; }

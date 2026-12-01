@@ -104,6 +104,7 @@ module.exports = {
 | `ctx.event(name, data?)` | one-off moment; `wrong`/`right` animate automatically |
 | `ctx.setStep(step)` | sets `data-step` on both screens (sent with the next `show`) |
 | `ctx.check(input, accepted)` | forgiving answer check (case, accents, punctuation, spaces) |
+| `ctx.adminInfo(text)` | live text shown only on /admin (e.g. the current answer); `null` clears it |
 | `ctx.solve()` | stage beaten → `cleared` |
 | `ctx.restart()` | start this stage over as a new attempt (for retry-to-optimise stages) |
 

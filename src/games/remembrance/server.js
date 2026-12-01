@@ -9,9 +9,9 @@
 // A wrong answer or a timeout ("a fall") sends the player back to the last
 // waystone (config.waystones, e.g. stone 1, 5, 10 or 15); that stretch is rebuilt with the same worlds in
 // a new order, preferring the question of the tier they haven't seen yet.
-// Failing the 19th stone sends them back to stone 1, but every stone keeps the
-// question they already answered ("remembered"), and Grimble whispers on all
-// of them.
+// Failing the 19th stone sends them back to the intro, and the whole bridge
+// is rebuilt: a new world order and, per stone, the question they've seen
+// least (so a new one until both questions of a tier have been used).
 //
 // Extras: Grimble (a liar) whispers in the last 5 s on some stones, and
 // "damaged tomes" wash out a word or a wrong option for good.
@@ -29,8 +29,8 @@ const meta = {
 
 // How long the "river takes you" screen covers the phones after a fall. The
 // next stone's spine starts after this, so it isn't hidden behind it.
-const FALL_MS = 5000;
-const RESET_MS = 9000; // the longer text after failing the 19th stone
+const FALL_MS = 7500;
+const RESET_MS = 10000; // the longer text after failing the 19th stone
 
 // Only one stage runs at a time, so one timer for the whole module is enough.
 let timer = null;
@@ -128,12 +128,11 @@ function rollDamage(config, question, options, correct) {
 }
 
 // One stone: which world, which question, the option order, and its extras.
-// Pass `q` to keep a specific question (remembered stones).
-function makeStone(ctx, pos, worldId, q) {
+function makeStone(ctx, pos, worldId) {
   const { config, state } = ctx;
   const tier = config.tiers[pos];
   const list = worldById(config, worldId).questions[tier];
-  const qIndex = q == null ? chooseQuestion(state, worldId, tier, list.length) : q;
+  const qIndex = chooseQuestion(state, worldId, tier, list.length);
   const question = list[qIndex];
   const options = shuffle([question.answers[0], ...question.wrong]);
   const correct = options.indexOf(question.answers[0]);
@@ -143,19 +142,19 @@ function makeStone(ctx, pos, worldId, q) {
   // The wrong option Grimble pushes. Never the washed-out one, or he'd
   // reveal it for free.
   const lure = pick(options.map((_, i) => i).filter((i) => i !== correct && !(damage && damage.option === i)));
-  return { worldId, tier, q: qIndex, options, correct, lure, damage, grimble: false, remembered: false };
+  return { worldId, tier, q: qIndex, options, correct, lure, damage, grimble: false };
 }
 
 // Decide which stones Grimble visits, from stone index `from` onward (stones
 // before it were already crossed this run, so they're left as they were):
 // grimbleChance per stone, never two in a row, never before grimbleFromStone, never on 19,
-// always on remembered stones, and at least grimbleMinPerRun in total.
+// and at least grimbleMinPerRun in total.
 function rollGrimble(config, stones, from) {
   const eligible = (i) => i + 1 >= config.grimbleFromStone;
   let prev = from > 0 ? stones[from - 1].grimble : false;
   for (let i = from; i < stones.length; i += 1) {
     const s = stones[i];
-    s.grimble = s.remembered || (eligible(i) && !prev && Math.random() < config.grimbleChance);
+    s.grimble = eligible(i) && !prev && Math.random() < config.grimbleChance;
     prev = s.grimble;
   }
   const count = () => stones.filter((s) => s.grimble).length;
@@ -179,6 +178,15 @@ function stretchOf(config, at) {
   const start = Math.max(...ws.filter((w) => w <= at));
   const next = ws.filter((w) => w > start);
   return { start, end: next.length ? Math.min(...next) : config.tiers.length };
+}
+
+// The whole bridge: one world per stone in a random order, each with its
+// least-seen question. Used at the start and after failing the 19th stone.
+function buildBridge(ctx) {
+  const { config, state } = ctx;
+  const order = shuffle(config.worlds.map((w) => w.id)).slice(0, config.tiers.length);
+  state.stones = order.map((worldId, i) => makeStone(ctx, i, worldId));
+  rollGrimble(config, state.stones, 0);
 }
 
 // Same worlds, new order, new questions where possible.
@@ -234,8 +242,6 @@ function stoneView(ctx) {
     number: state.at + 1,
     final: false,
     spine: worldById(config, stone.worldId).spine,
-    remembered: stone.remembered,
-    greeting: stone.remembered ? config.rememberedGreeting : null,
     question: segments,
     options: stone.options.map((text, i) => (damage && damage.option === i ? { smudge: true } : { text })),
     selected: state.selected,
@@ -252,7 +258,6 @@ function sendViews(ctx) {
       at: state.phase === 'stone' ? state.at : state.phase === 'pool' ? total + 1 : -1,
       total: total + 1,
       waystones: waystones(config),
-      remembered: state.stones.map((s) => s.remembered),
     },
     intro: state.phase === 'intro' ? config.intro : null,
     pool: state.phase === 'pool' ? config.pool : null,
@@ -331,7 +336,7 @@ function beginStone(ctx, delayMs = 0) {
   } else {
     const stone = state.stones[state.at];
     const world = worldById(config, stone.worldId);
-    const extras = [stone.tier, stone.grimble && 'Grimble', stone.damage && 'damaged', stone.remembered && 'remembered'].filter(Boolean);
+    const extras = [stone.tier, stone.grimble && 'Grimble', stone.damage && 'damaged'].filter(Boolean);
     info = `Stone ${state.at + 1} (${world.name}, ${extras.join(', ')}): ${stone.options[stone.correct]}`;
   }
   ctx.adminInfo(`Answer — ${info}`);
@@ -359,12 +364,10 @@ function fall(ctx, reason) {
   const total = config.tiers.length;
 
   if (state.at >= total) {
-    // The 19th stone: Lethe takes everything. Back to stone 1, but every
-    // stone keeps the question they answered (options reshuffled) and is
-    // marked remembered, which brings Grimble along to all of them.
+    // The 19th stone: Lethe takes everything. A whole new bridge: new world
+    // order, and questions they haven't seen yet where possible.
     state.resets += 1;
-    state.stones = state.stones.map((s, i) => ({ ...makeStone(ctx, i, s.worldId, s.q), remembered: true }));
-    rollGrimble(config, state.stones, 0);
+    buildBridge(ctx);
     // A different final question next time (all four before any repeats).
     state.finalUsed.push(state.finalQ);
     let unused = config.final.map((_, i) => i).filter((i) => !state.finalUsed.includes(i));
@@ -374,8 +377,17 @@ function fall(ctx, reason) {
     }
     state.finalQ = pick(unused);
     state.at = 0;
+    // Back to the intro (the lore page), so the player can reread the story
+    // and note down what they forgot. "Step onto the first stone" starts
+    // stone 1 on the new bridge.
+    state.phase = 'intro';
+    state.key = null;
+    state.whisper = null;
+    state.selected = null;
     ctx.event('fall', { lines: config.fallLines.final, ms: RESET_MS, reset: true });
-    beginStone(ctx, RESET_MS);
+    ctx.setStep('intro');
+    ctx.adminInfo('Fell on stone 19: back on the intro. Waiting for the player to step onto the first stone.');
+    sendViews(ctx);
     return;
   }
 
@@ -407,10 +419,7 @@ function start(ctx) {
     falls: 0,
     resets: 0,
   };
-  // One world per stone, random order.
-  const order = shuffle(config.worlds.map((w) => w.id)).slice(0, config.tiers.length);
-  ctx.state.stones = order.map((worldId, i) => makeStone(ctx, i, worldId));
-  rollGrimble(config, ctx.state.stones, 0);
+  buildBridge(ctx);
   ctx.setStep('intro');
   ctx.adminInfo('Intro. Waiting for the player to step onto the first stone.');
   sendViews(ctx);

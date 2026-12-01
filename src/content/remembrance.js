@@ -15,8 +15,8 @@ module.exports = {
   // --- Tuning (see "How long the trial takes" in the design doc) -------------
   questionSeconds: 40, // the timer per multiple-choice stone
   // (the open 19th stone has no time limit)
-  spineSeconds: 6, // inscription shown before each question; no timer then
-  whisperSeconds: 5, // Grimble speaks when this much time is left
+  spineSeconds: 5, // inscription shown before each question; no timer then
+  whisperSeconds: 10, // Grimble speaks when this much time is left
   grimbleChance: 0.75, // chance per eligible stone (he still never visits two in a row)
   grimbleMinPerRun: 2,
   grimbleFromStone: 4, // never on stones 1–3 (nor 19)
@@ -37,7 +37,6 @@ module.exports = {
     'Three waystones stand high above the current like silent anchors. As you step onto the bridge, the Lantern’s steady glow pierces the gloom, though where the dark water has soaked into the pages, the ancient text has grown pale. You are not alone in the crossing: Grimble the Rhetorician has followed you into the dark. A stubborn shade who died rather than lose an argument, he lingers at your shoulder, whispering smooth, convincing falsehoods just as you search your memory for a name.',
     'Beyond the last of the eighteen stones stands a nineteenth, pale and uncarved. Past it shimmers the silver pool of Mnemosyne, where the Orphic dead once drank to reclaim everything they had lost. Step onto the first stone and speak true; the path forward belongs entirely to what you refuse to let go.',
   ],
-  rememberedGreeting: '“This one you knew. Do you still?”',
   finalLead: 'The nineteenth stone stands alone. No spine, no choices. Only the trial itself.',
   pool: [
     'The last stone holds. The Lantern burns steady, and the river falls silent behind you.',

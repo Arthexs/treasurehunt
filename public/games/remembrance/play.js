@@ -74,7 +74,6 @@
       if (i < bridge.at) classes.push('is-crossed');
       if (i === bridge.at) classes.push('is-current');
       if (bridge.waystones.includes(i)) classes.push('is-waystone');
-      if (bridge.remembered[i]) classes.push('is-remembered');
       if (i === bridge.total - 1) classes.push('is-final');
       row.appendChild(h('span', { class: classes.join(' '), title: `Stone ${i + 1}` }));
     }
@@ -164,8 +163,7 @@
 
         h('section', { class: 'th-stack th-center rm-spine', id: 'rmSpine', hidden: true },
           h('p', { class: 'th-kicker', id: 'rmSpineKicker' }),
-          h('div', { class: 'rm-book' }, h('p', { class: 'rm-book__text', id: 'rmSpineText' })),
-          h('p', { class: 'th-text rm-greeting', id: 'rmGreeting', hidden: true })),
+          h('div', { class: 'rm-book' }, h('p', { class: 'rm-book__text', id: 'rmSpineText' }))),
 
         h('section', { class: 'th-stack rm-ask', id: 'rmAsk', hidden: true },
           h('div', { class: 'rm-clock', id: 'rmClock' }),
@@ -232,14 +230,9 @@
       el(root, 'rmSpineKicker').textContent = `Stone ${stone.number} of ${view.bridge.total}`;
       el(root, 'rmSpineText').textContent = stone.final ? stone.lead : stone.spine;
       root.querySelector('.rm-book').classList.toggle('is-final', stone.final);
-      root.querySelector('.rm-book').classList.toggle('is-remembered', !!stone.remembered);
-      const greeting = el(root, 'rmGreeting');
-      greeting.hidden = !stone.greeting;
-      greeting.textContent = stone.greeting || '';
 
       // The question.
       el(root, 'rmAskKicker').textContent = `Stone ${stone.number}${stone.final ? ' · the last stone' : ''}`;
-      el(root, 'rmCard').classList.toggle('is-remembered', !!stone.remembered);
       renderQuestion(el(root, 'rmQ'), stone.question);
       el(root, 'rmOptions').hidden = stone.final;
       if (!stone.final) renderOptions(root, view, api);

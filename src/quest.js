@@ -76,6 +76,21 @@ module.exports = {
       },
     },
     {
+      // Fandom trivia across the river Lethe. The question bank, texts and
+      // tuning (timers, Grimble, damage, waystones) live in
+      // src/content/remembrance.js; see src/games/remembrance/server.js.
+      id: 'remembrance',
+      gameId: 'remembrance',
+      title: 'The Trial of Remembrance',
+      adminNotes: [
+        '18 stones (one per fandom; 1–6 Fan, 7–12 Hardcore, 13–18 Deep cut) + an open 19th stone.',
+        'The server console logs every stone’s answer (and whether Grimble/damage is on it).',
+        'A fall returns to stone 1, 7 or 13. Failing stone 19 resets to stone 1 with remembered questions.',
+        'Stone 19 answers: Lethe · Ithilwen · Well · Doubter/Pyrrhonist/Skeptic.',
+      ].join(' '),
+      config: require('./content/remembrance'),
+    },
+    {
       // The finale. See src/games/eternalReturn/server.js for how loops work.
       id: 'eternal-return',
       gameId: 'eternalReturn',

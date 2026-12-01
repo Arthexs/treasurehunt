@@ -16,6 +16,7 @@ The server is the only source of truth. Answers and the gift's location never re
 server.js                 # Express + Socket.io setup, prints URLs + QR on start
 src/
   quest.js                # THE HUNT AS DATA: intro, ordered stages, gift
+  content/                # long stage configs (e.g. a question bank), required from quest.js
   hunt.js                 # stage runner: phases, ctx for games, all emits
   state.js                # the progress object (+ freshProgress())
   store.js                # load/save progress to data/save.json

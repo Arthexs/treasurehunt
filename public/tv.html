@@ -1,47 +1,61 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-view="tv">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TV — Vacation Games</title>
+<title>Treasure Hunt — TV</title>
 <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body class="tv-body">
-  <div class="timer-banner" id="timerBanner" hidden>
-    <span id="timerLabel"></span>
-    <span class="timer-value" id="timerValue"></span>
-  </div>
+<body>
+  <div class="th-tv">
+    <header class="th-tv__header">
+      <span class="th-tv__brand" id="brand"></span>
+      <span class="th-muted" id="headerInfo"></span>
+    </header>
 
-  <!-- "3...2...1" beat before an admin-triggered timer starts — see
-       countdown:tick in src/broadcast.js/adminSocket.js. -->
-  <div class="countdown-overlay" id="countdownOverlay" hidden></div>
-
-  <div class="card lobby-card" id="lobbySection">
-    <div class="lobby-columns">
-      <div class="lobby-left">
-        <h1>Get Ready!</h1>
-        <p class="subtitle" id="playerCountText">0 players connected</p>
-        <ul class="player-grid" id="lobbyPlayerList"></ul>
-      </div>
-      <div class="lobby-right">
-        <div class="qr-frame">
-          <img class="qr-image" id="qrImage" alt="QR code to join">
+    <main class="th-tv__main">
+      <section id="lobbyScreen" class="th-lobby" hidden>
+        <div class="th-stack">
+          <p class="th-kicker">Get ready</p>
+          <h1 class="th-title" id="lobbyTitle"></h1>
+          <p class="th-text th-muted">Scan the code with the hunter's phone to begin.</p>
+          <p class="th-muted" id="joinUrl"></p>
         </div>
-        <p class="join-url" id="joinUrlText"></p>
-      </div>
-    </div>
-  </div>
+        <div class="th-qr"><img id="qrImage" alt="QR code to open the game"></div>
+      </section>
 
-  <div class="card tv-card" id="leaderboardSection" hidden>
-    <h1>Leaderboard</h1>
-    <ul class="leaderboard-list" id="leaderboard"></ul>
-  </div>
+      <section id="introScreen" class="th-hero th-stack" hidden>
+        <h1 class="th-title" id="introTitle"></h1>
+        <div class="th-stack th-text" id="introText"></div>
+      </section>
 
-  <!-- Filled by a game's own public/games/<id>/tv.js when it takes over the
-       screen via tv:content — see broadcastTvContent in src/broadcast.js. -->
-  <div class="card tv-card" id="gameContentSection" hidden></div>
+      <!-- The current stage's tv.js (or a read-only copy of its play.js)
+           renders in here. -->
+      <section id="stageScreen" hidden>
+        <div id="stageRoot"></div>
+      </section>
+
+      <section id="clearedScreen" class="th-hero th-stack" hidden>
+        <p class="th-kicker">Stage cleared</p>
+        <h1 class="th-title" id="clearedTitle"></h1>
+        <p class="th-text th-muted" id="clearedInfo"></p>
+      </section>
+
+      <section id="giftScreen" class="th-hero th-stack" hidden>
+        <div class="th-gift__chest">🎁</div>
+        <h1 class="th-title" id="giftTitle"></h1>
+        <div class="th-stack th-text" id="giftText"></div>
+        <p class="th-gift__location" id="giftLocation"></p>
+        <img class="th-gift__image" id="giftImage" alt="Where the gift is hidden" hidden>
+        <p class="th-muted" id="giftTime"></p>
+      </section>
+    </main>
+
+    <footer id="progress"></footer>
+  </div>
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/core.js"></script>
   <script src="/js/tv.js"></script>
 </body>
 </html>

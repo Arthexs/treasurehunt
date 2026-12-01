@@ -4,30 +4,28 @@ const http = require('http');
 const { Server } = require('socket.io');
 const qrcode = require('qrcode');
 
-const state = require('./src/state');
-const gameRegistry = require('./src/gameRegistry');
-const { gamesById } = require('./src/games');
+const hunt = require('./src/hunt');
 const { getLocalIp, buildLobbyInfo } = require('./src/lobbyInfo');
+const { SAVE_FILE } = require('./src/store');
 
 const adminRoute = require('./src/routes/admin');
 const playRoute = require('./src/routes/play');
 const tvRoute = require('./src/routes/tv');
 
 const registerAdminSocket = require('./src/sockets/adminSocket');
-const registerPlayerSocket = require('./src/sockets/playerSocket');
+const registerPlaySocket = require('./src/sockets/playSocket');
 const registerTvSocket = require('./src/sockets/tvSocket');
-
-state.gameRegistry = gameRegistry;
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
 app.use(express.static(path.join(__dirname, 'public')));
-// Game content data (e.g. higherLower's mountain images) lives outside public/,
-// separate from the app shell — see CLAUDE.md's "What this is".
+// Content images (puzzle art, the gift's hiding-spot photo) live here,
+// separate from the app's own code.
 app.use('/static', express.static(path.join(__dirname, 'static')));
 
+app.get('/', (req, res) => res.redirect('/play'));
 app.get('/admin', adminRoute);
 app.get('/play', playRoute);
 app.get('/tv', tvRoute);
@@ -35,26 +33,27 @@ app.get('/tv', tvRoute);
 const PORT = process.env.PORT || 3000;
 
 async function start() {
-  // Built once before we start accepting connections, so every tv:join
-  // (even the very first one) already has a ready QR image to hand back.
   const lobbyInfo = await buildLobbyInfo(PORT);
+  hunt.init(io, lobbyInfo);
 
-  // Every connecting socket gets all three role handlers wired up; which room(s)
-  // it actually joins is decided by which *:join event the client sends.
+  // Every socket gets all three handlers; which room it joins depends on
+  // which *:join event its page sends.
   io.on('connection', (socket) => {
-    registerAdminSocket(io, socket, state, gamesById);
-    registerPlayerSocket(io, socket, state, gamesById);
-    registerTvSocket(io, socket, state, lobbyInfo);
+    registerAdminSocket(io, socket);
+    registerPlaySocket(io, socket);
+    registerTvSocket(io, socket);
   });
 
   server.listen(PORT, async () => {
     const url = `http://${getLocalIp()}:${PORT}`;
 
     console.log('\n' + '='.repeat(50));
-    console.log('  VACATION GAMES SERVER RUNNING');
+    console.log('  TREASURE HUNT SERVER RUNNING');
     console.log('='.repeat(50));
-    console.log(`\n  Players/TV (share this):  ${url}/play`);
-    console.log(`  Admin (keep this private): ${url}/admin\n`);
+    console.log(`\n  Player phone:  ${url}/play`);
+    console.log(`  TV screen:     ${url}/tv`);
+    console.log(`  Admin (private): ${url}/admin`);
+    console.log(`\n  Progress is saved to ${SAVE_FILE}\n`);
 
     const qr = await qrcode.toString(`${url}/play`, { type: 'terminal', small: true });
     console.log(qr);

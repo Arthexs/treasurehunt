@@ -1,46 +1,63 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-view="play">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Play — Vacation Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c0f22">
+<!-- "Add to Home Screen" opens /play as an app, without the browser's address
+     bar. Needed on iPhone, which doesn't allow the fullscreen request in
+     public/js/play.js; Android uses that request instead. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Treasure Hunt">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Treasure Hunt</title>
 <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-  <div class="card">
-    <div id="joinSection">
-      <h1>Vacation Games</h1>
-      <p class="subtitle">Enter your name to join</p>
-      <input type="text" id="nameInput" placeholder="Your name" maxlength="20">
-      <button id="joinBtn">Join</button>
-    </div>
+  <div class="th-app">
+    <header class="th-topbar" id="topbar" hidden>
+      <span class="th-topbar__title" id="topbarTitle"></span>
+      <div id="topbarProgress"></div>
+    </header>
 
-    <div id="leaderboardSection" hidden>
-      <h1>Leaderboard</h1>
-      <p class="subtitle">Waiting for the next game...</p>
-      <ul class="leaderboard-list" id="leaderboard"></ul>
-    </div>
+    <main class="th-screen">
+      <section id="lobbyScreen" class="th-panel th-stack th-center" hidden>
+        <p class="th-kicker">Get ready</p>
+        <h1 class="th-title" id="lobbyTitle"></h1>
+        <p class="th-muted">The hunt hasn't started yet. Keep this screen open.</p>
+      </section>
 
-    <div id="gameSection" hidden></div>
+      <section id="introScreen" class="th-panel th-stack th-center" hidden>
+        <h1 class="th-title" id="introTitle"></h1>
+        <div class="th-stack th-text" id="introText"></div>
+        <button class="th-btn" id="introBtn" type="button">Begin</button>
+      </section>
+
+      <!-- The current stage's public/games/<id>/play.js renders in here. -->
+      <section id="stageScreen" hidden>
+        <div id="stageRoot"></div>
+      </section>
+
+      <section id="clearedScreen" class="th-panel th-stack th-center" hidden>
+        <p class="th-kicker">Stage cleared</p>
+        <h1 class="th-title" id="clearedTitle"></h1>
+        <div id="clearedProgress"></div>
+        <button class="th-btn" id="continueBtn" type="button">Continue</button>
+      </section>
+
+      <section id="giftScreen" class="th-panel th-stack th-center" hidden>
+        <div class="th-gift__chest">🎁</div>
+        <h1 class="th-title" id="giftTitle"></h1>
+        <div class="th-stack th-text" id="giftText"></div>
+        <p class="th-gift__location" id="giftLocation"></p>
+        <img class="th-gift__image" id="giftImage" alt="Where the gift is hidden" hidden>
+      </section>
+    </main>
   </div>
-
-  <!-- Persistent while a game is active — see GAME_PLANS.md's "Rules
-       display" core addition. Outside .card so a game's own render() (which
-       replaces #gameSection's contents wholesale) never wipes it out. -->
-  <button type="button" id="rulesBtn" class="rules-fab" hidden>?</button>
-  <div class="modal-overlay" id="rulesModal" hidden>
-    <div class="modal-card">
-      <h2 id="rulesModalTitle"></h2>
-      <ul class="rules-list" id="rulesModalList"></ul>
-      <button type="button" id="rulesModalCloseBtn" class="secondary">Close</button>
-    </div>
-  </div>
-
-  <!-- "3...2...1" beat before an admin-triggered timer starts — see
-       countdown:tick in src/broadcast.js/adminSocket.js. -->
-  <div class="countdown-overlay" id="countdownOverlay" hidden></div>
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/core.js"></script>
   <script src="/js/play.js"></script>
 </body>
 </html>

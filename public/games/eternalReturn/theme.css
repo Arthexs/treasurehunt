@@ -43,7 +43,8 @@
 .er-clock span { display: inline-block; width: 0.66em; text-align: center; }
 .er-clock span.is-colon { width: 0.3em; }
 .er-bar { flex: 1; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; }
-.er-bar i { display: block; height: 100%; background: var(--th-accent); transform-origin: left; transition: transform 250ms linear; }
+/* The bar's countdown animation is set inline by syncBar() in play.js. */
+.er-bar i { display: block; height: 100%; background: var(--th-accent); transform-origin: left; }
 .er-room.is-late .er-clock { color: var(--th-danger); }
 .er-room.is-late .er-bar i { background: var(--th-danger); }
 

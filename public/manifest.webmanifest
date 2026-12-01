@@ -1,0 +1,8 @@
+{
+  "name": "Treasure Hunt",
+  "short_name": "Treasure Hunt",
+  "start_url": "/play",
+  "display": "fullscreen",
+  "background_color": "#0c0f22",
+  "theme_color": "#0c0f22"
+}

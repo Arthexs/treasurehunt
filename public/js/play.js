@@ -75,6 +75,18 @@ $('continueBtn').addEventListener('click', () => {
   socket.emit('play:continue');
 });
 
+// Full screen hides the address bar. Browsers only allow it right after a tap,
+// so we ask on every tap while not full screen (also after the player swiped
+// out of it, or the page reloaded). Works on Android; iPhones don't support it
+// for web pages — there, "Add to Home Screen" does the same (see play.html).
+if (!isPreview) {
+  document.addEventListener('click', () => {
+    const el = document.documentElement;
+    if (document.fullscreenElement || !el.requestFullscreen) return;
+    el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); // refused: just stay as is
+  });
+}
+
 socket.on('connect', () => socket.emit(isPreview ? 'play:preview' : 'play:join'));
 socket.on('hunt:state', render);
 socket.on('stage:view', ({ runId, view, step }) => {

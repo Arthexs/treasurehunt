@@ -111,6 +111,11 @@ function baseState() {
     gift: p.phase === 'gift' ? quest.gift : null,
     startedAt: p.startedAt,
     finishedAt: p.finishedAt,
+    // The server's clock at the moment this is sent. Screens use it to correct
+    // for their own clock being off (see TH.serverNow() in public/js/core.js),
+    // so countdowns match on every device. Must be stamped at send time, never
+    // saved: a saved view is replayed later, when this time would be stale.
+    serverNow: Date.now(),
   };
 }
 
@@ -159,9 +164,10 @@ function broadcastState() {
 function broadcastView() {
   persist();
   const p = state.progress;
-  io.to(PLAY_ROOMS).emit('stage:view', { runId: p.runId, view: p.playView, step: p.step });
-  io.to('tv').emit('stage:view', { runId: p.runId, view: p.tvView, step: p.step });
-  io.to('admin').emit('stage:view', { runId: p.runId, view: p.playView, tvView: p.tvView, step: p.step });
+  const serverNow = Date.now(); // see baseState()
+  io.to(PLAY_ROOMS).emit('stage:view', { runId: p.runId, view: p.playView, step: p.step, serverNow });
+  io.to('tv').emit('stage:view', { runId: p.runId, view: p.tvView, step: p.step, serverNow });
+  io.to('admin').emit('stage:view', { runId: p.runId, view: p.playView, tvView: p.tvView, step: p.step, serverNow });
 }
 
 function sendStateTo(socket, room) {

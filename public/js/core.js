@@ -135,6 +135,36 @@
     return hours ? `${hours}:${mmss}` : mmss;
   }
 
+  // --- Server clock ------------------------------------------------------------
+  // Phones and the TV each have their own clock, and they never agree exactly
+  // (often a second or more apart). Every hunt:state / stage:view carries the
+  // server's time at the moment it was sent (`serverNow`); from that we learn
+  // how far this device's clock is off. Games use TH.serverNow() instead of
+  // Date.now() for anything compared with a server time (like an `endsAt`).
+  //
+  // A message that was delayed on the network makes the server look further
+  // behind than it is, never ahead, so the largest offset seen recently is the
+  // most accurate one. Samples older than a minute are dropped.
+  // A sample more than a second below that is not network delay (that's only
+  // milliseconds on a LAN) but this device's clock jumping forward (it corrects
+  // itself now and then), so then we start over from the new sample at once.
+  let clockSamples = []; // { offset, at }
+  let clockOffset = 0;
+
+  function noteServerTime(serverNow) {
+    if (typeof serverNow !== 'number') return;
+    const now = Date.now();
+    const offset = serverNow - now;
+    if (clockSamples.length && offset < clockOffset - 1000) clockSamples = [];
+    clockSamples.push({ offset, at: now });
+    clockSamples = clockSamples.filter((s) => now - s.at < 60000);
+    clockOffset = Math.max(...clockSamples.map((s) => s.offset));
+  }
+
+  function serverNow() {
+    return Date.now() + clockOffset;
+  }
+
   // Mounts the current stage's game into `root` and keeps it updated.
   // role 'play' uses the game's play.js. role 'tv' uses its tv.js if it has
   // one, otherwise mirrors play.js read-only, so every game shows something
@@ -143,6 +173,12 @@
     let mounted = null; // { runId, handlers, api }
     let expectedRunId = null;
     let latestView = null;
+
+    // Learn the server's time from every message. These listeners are added
+    // before the page's own (play.js/tv.js create the host first), so the
+    // offset is already up to date when the game's update() runs.
+    socket.on('hunt:state', (msg) => noteServerTime(msg.serverNow));
+    socket.on('stage:view', (msg) => noteServerTime(msg.serverNow));
 
     function update(runId, view) {
       if (runId !== expectedRunId) return; // view from a stage that's already gone
@@ -221,5 +257,6 @@
     renderProgress,
     formatDuration,
     createStageHost,
+    serverNow, // the server's current time (ms), corrected for this device's clock
   };
 }());

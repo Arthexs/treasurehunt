@@ -8,7 +8,7 @@
   const glyph = (symbol) => `${symbol}︎`;
 
   // Per-screen bits that aren't part of the view: the code being typed and the
-  // countdown interval. Keyed on root, since the TV and phone are separate pages
+  // countdown timer. Keyed on root, since the TV and phone are separate pages
   // but the admin page could in theory show more than one.
   const local = new WeakMap();
 
@@ -17,38 +17,71 @@
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
 
-  // Runs every 250 ms: redraws the clock, greys out objects you can't afford,
-  // and tells the server when time is up (only matters after a server restart,
-  // when the server's own timer is gone). Stops once the stage is unmounted.
-  function startClock(root, api) {
+  // Time left in this loop, measured on the server's clock (TH.serverNow()
+  // corrects for this device's clock being off), so the phone and the TV agree.
+  function timeLeft(view) {
+    return view.endsAt - TH.serverNow();
+  }
+
+  // Redraws the clock, greys out objects you can't afford, and tells the server
+  // when time is up (only matters after a server restart, when the server's own
+  // timer is gone). Then schedules itself for the exact moment the shown second
+  // changes, so every screen flips its digit at the same instant (instead of
+  // polling, which let screens drift up to a poll apart).
+  //
+  // Only one timer per screen: every call cancels the pending one first, so
+  // calling this from update() as well never starts a second chain.
+  function clockTick(root, api) {
     const me = local.get(root);
-    clearInterval(me.interval);
-    me.interval = setInterval(() => {
-      if (!root.querySelector('.er-room')) { clearInterval(me.interval); return; }
-      const view = me.view;
-      if (!view || view.phase !== 'loop' || !view.endsAt) return;
-      const left = view.endsAt - Date.now();
-      // Each character gets its own fixed-width box (see .er-clock in
-      // theme.css). Many serif fonts have digits of different widths/heights,
-      // which made the clock and the bar next to it wobble every second.
-      const text = formatClock(left);
-      if (me.clockText !== text) {
-        me.clockText = text;
-        const clock = root.querySelector('#erClock');
-        clock.replaceChildren(...[...text].map((ch) => TH.h('span', { class: ch === ':' ? 'is-colon' : '' }, ch)));
-      }
-      root.querySelector('#erBar').style.transform = `scaleX(${Math.max(0, Math.min(1, left / view.loopMs))})`;
-      root.querySelector('.er-room').classList.toggle('is-late', left < 15000);
-      root.querySelectorAll('.er-object').forEach((btn) => {
-        const seen = view.inspected.some((i) => i.id === btn.dataset.id);
-        btn.disabled = api.readOnly || (!seen && left <= view.inspectMs);
-      });
+    if (!me) return;
+    clearTimeout(me.timer);
+    if (!root.querySelector('.er-room')) return; // stage unmounted
+    const view = me.view;
+    if (!view || view.phase !== 'loop' || !view.endsAt) return;
+
+    const left = timeLeft(view);
+    // Each character gets its own fixed-width box (see .er-clock in
+    // theme.css). Many serif fonts have digits of different widths/heights,
+    // which made the clock and the bar next to it wobble every second.
+    const text = formatClock(left);
+    if (me.clockText !== text) {
+      me.clockText = text;
+      const clock = root.querySelector('#erClock');
+      clock.replaceChildren(...[...text].map((ch) => TH.h('span', { class: ch === ':' ? 'is-colon' : '' }, ch)));
+    }
+    root.querySelector('.er-room').classList.toggle('is-late', left < 15000);
+    root.querySelectorAll('.er-object').forEach((btn) => {
+      const seen = view.inspected.some((i) => i.id === btn.dataset.id);
+      btn.disabled = api.readOnly || (!seen && left <= view.inspectMs);
+    });
+
+    if (left <= 0) {
       // Ask the server to check; at most once every 2 s while we're past zero.
-      if (left <= 0 && !api.readOnly && Date.now() - (me.lastTick || 0) > 2000) {
+      if (!api.readOnly && Date.now() - (me.lastTick || 0) > 2000) {
         me.lastTick = Date.now();
         api.send({ type: 'tick' });
       }
-    }, 250);
+      me.timer = setTimeout(() => clockTick(root, api), 2000);
+      return;
+    }
+    // The shown second changes when `left` drops to the next whole second.
+    // +15 ms so we land just after that moment, not just before it.
+    me.timer = setTimeout(() => clockTick(root, api), (left % 1000 || 1000) + 15);
+  }
+
+  // The bar runs as one smooth CSS animation from where it is now down to
+  // empty at the end of the loop. Restarted whenever the view changes (an
+  // inspection takes time off, a new loop starts, the clock offset updates).
+  function syncBar(root, view) {
+    const bar = root.querySelector('#erBar');
+    const left = view.phase === 'loop' && view.endsAt ? Math.max(0, timeLeft(view)) : 0;
+    bar.style.transition = 'none';
+    bar.style.transform = `scaleX(${Math.min(1, left / view.loopMs)})`;
+    void bar.offsetWidth; // apply the jump now, so the animation starts from here
+    if (left > 0) {
+      bar.style.transition = `transform ${left}ms linear`;
+      bar.style.transform = 'scaleX(0)';
+    }
   }
 
   function renderEntry(root, view) {
@@ -70,7 +103,12 @@
   TH.registerPlay('eternalReturn', {
     render(root, api) {
       const { h } = api;
-      local.set(root, { entry: [], view: null, interval: null, loopKey: null });
+      // The stage can be mounted again on the same root (restart/jump from
+      // admin, or two state messages arriving while play.js loads). Stop the
+      // old clock before replacing the per-screen state it lives in.
+      const old = local.get(root);
+      if (old) clearTimeout(old.timer);
+      local.set(root, { entry: [], view: null, timer: null, loopKey: null });
 
       const back = h('button', { class: 'th-btn th-btn--ghost', id: 'erBack', type: 'button' }, 'Erase');
       const seal = h('button', { class: 'th-btn', id: 'erSeal', type: 'button' }, 'Seal the code');
@@ -93,8 +131,7 @@
       no.addEventListener('click', () => api.send({ type: 'answer', yes: false }));
 
       root.append(h('div', { class: 'er-room' },
-        // The fade between loops, shown by the 'return' event.
-        h('div', { class: 'er-veil', id: 'erVeil' }, h('p', { id: 'erVeilText' })),
+        // (The fade between loops is added to <body> by event() below.)
 
         // Flat list of blocks: one column on the phone (in this order); the
         // TV places them in a grid by class (see theme.css).
@@ -119,8 +156,7 @@
           h('p', { class: 'th-kicker' }, 'The demon speaks'),
           h('p', { class: 'th-text er-question__text', id: 'erQuestionText' }),
           api.readOnly ? null : h('div', { class: 'er-actions' }, no, yes))));
-
-      startClock(root, api);
+      // The clock starts on the first update(), once there's a view.
     },
 
     update(root, view, api) {
@@ -198,6 +234,11 @@
       root.querySelector('#erQuestion').hidden = !asking;
       root.querySelector('#erClockBox').hidden = asking;
       if (asking) root.querySelector('#erQuestionText').textContent = view.question.text;
+
+      // Redraw the clock right away (endsAt or the clock offset may have just
+      // changed, and the objects above were rebuilt) and restart the bar.
+      syncBar(root, view);
+      clockTick(root, api);
     },
 
     event(root, name, data) {
@@ -207,11 +248,18 @@
         wrong: 'The circle rejects you. The hour folds in on itself.',
         refused: 'Then live it again.',
       };
-      const veil = root.querySelector('#erVeil');
-      root.querySelector('#erVeilText').textContent = lines[data && data.reason] || lines.time;
-      veil.classList.remove('is-on');
-      void veil.offsetWidth; // restart the CSS animation if it's already running
-      veil.classList.add('is-on');
+      // The fade covers the screen with the line in the middle, wherever the
+      // player has scrolled to. It goes straight into <body>, not into root:
+      // a fixed-position element inside a parent that's animating with
+      // transform/filter (like the core's "wrong" shake on the stage) is placed
+      // against that parent instead of the screen, so it could end up
+      // off-screen. A fresh veil each time; it removes itself when done.
+      document.querySelectorAll('.er-veil').forEach((old) => old.remove());
+      const veil = TH.h('div', { class: 'er-veil is-on' }, TH.h('p', {}, lines[data && data.reason] || lines.time));
+      const done = () => veil.remove();
+      veil.addEventListener('animationend', done);
+      setTimeout(done, 4000); // in case the animation never runs
+      document.body.appendChild(veil);
     },
   });
 }());

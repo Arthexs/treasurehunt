@@ -35,7 +35,7 @@ There are deliberately **no hunter/helper roles** on separate phones yet — hel
 2. Theme system: `--th-*` CSS variables + shared `.th-*` components in `public/css/styles.css`, per-game `theme.css`, per-stage `theme` overrides, `data-phase/game/stage/step` hooks on `<html>`. **Done.**
 3. TV views: lobby, intro, stage, cleared, gift, progress rail. **Done.**
 4. `demoStage` template game (multi-layer riddle lock with TV-only clues), used twice in `quest.js` as placeholder content. **Done.**
-5. Real puzzles — in progress. `eternalReturn` (the finale: timed 90 s loops, a rune code that shifts each loop, server-owned clock in `ctx.state.endsAt` with a phone `tick` fallback after restarts) is built and in `quest.js` as stage `eternal-return`. The user wants few, well-made, hard puzzles (questions, puzzles, co-op via TV info), themed on the target's fandoms. No action/reflex games. No global timer; a per-stage timer or retry-to-optimise is allowed later.
+5. Real puzzles — in progress. `eternalReturn` (the finale: timed 90 s loops, a rune code that shifts each loop, server-owned clock in `ctx.state.endsAt` with a phone `tick` fallback after restarts; screens count down with `TH.serverNow()` so phone and TV agree) is built and in `quest.js` as stage `eternal-return`. The user wants few, well-made, hard puzzles (questions, puzzles, co-op via TV info), themed on the target's fandoms. No action/reflex games. No global timer; a per-stage timer or retry-to-optimise is allowed later.
 
 Ideas parked for later (check in before building): hunter/helper roles on separate phones, hint tokens with bless/curse effects, per-stage timers.
 

@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0c0f22">
+<!-- "Add to Home Screen" opens /play as an app, without the browser's address
+     bar. Needed on iPhone, which doesn't allow the fullscreen request in
+     public/js/play.js; Android uses that request instead. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Treasure Hunt">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>Treasure Hunt</title>
 <link rel="stylesheet" href="/css/styles.css">
 </head>

@@ -75,7 +75,9 @@ Client → server:
 
 Server → client:
 - `hunt:state` — full state for that room (see `stateFor()` in `src/hunt.js`). Sent whenever the phase or stage changes. Never contains a stage's `config`. Contains `gift` only in the `gift` phase (admin always).
-- `stage:view` `{ runId, view, step }` — a new view for the current stage
+- `stage:view` `{ runId, view, step, serverNow }` — a new view for the current stage
+
+Both `hunt:state` and `stage:view` carry `serverNow`, the server's clock when the message was sent (stamped at send time, never saved). `public/js/core.js` uses it to work out how far each device's clock is off; games call `TH.serverNow()` instead of `Date.now()` when comparing with a server time such as an `endsAt`, so countdowns match on the phone and the TV.
 - `stage:event` `{ runId, name, data }` — a one-off moment (`wrong`, `right`, or anything a game defines); not saved
 
 ## Game module contract
